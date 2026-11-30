@@ -77,6 +77,12 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   Stillstände: keine Abweichung, aber begründungspflichtig), Begründungen `state.reasons["iso|Kat|Schlüssel"]`.
   „Besprochen“ = `agendaChecked()` = Haken **und** keine fehlende Begründung; gelöschte Begründung entfernt den
   Haken; geänderte Werte setzen „besprochen“ zurück (`reopenAgenda`).
+- **Planung künftiger Tage:** `state.plan[iso]` (getrennt von `dailyData`, zählt deshalb nirgends mit: Kennzahlen,
+  Abweichungen, Board, Monatsbericht, TV). Felder `PLAN_FIELDS` (geplant, auftraegeFaellig, inventoryGrenzwert,
+  `ausfallG_<Art>`), `reasons {"plan-<Art>": Text}`, `revision`/`revisionKind`, `note`, `by`/`at`. Horizont
+  `PLAN_MAX_ISO` (+3 Monate), Fenster `#planDialog` aus dem Huddle-Kalender (`selectHuddleDay` → `openPlanDialog`).
+  Am Tag: `planPrefill` füllt das Kennzahlen-Fenster vor (nur ohne Tageswerte), `planApplyReasons` übernimmt
+  Begründungen beim Speichern, vorgemerkter Revisionstag → Angebot `openRevisionDialog` mit Planwerten.
 - **Revisionstag:** Fenster „Revision“ — nur Sicherheit, Inventory, Lieferung; geplant 24 h (Standard
   Organisatorisch, Begründung „Revision“), Rest 0, `rec.revision = true`, alle Punkte besprochen.
 - **Dashboards:** Liste mehrerer Dashboards (`dashList`, `currentDash()`; Wechseln, Anpassen, Kopie, Einstellungen,
@@ -128,7 +134,7 @@ Verbindlich für jede Funktion, die Daten aus Sicherungen, Dateien oder anderen 
 Teil-Wiederherstellung in `backups.js`). Neue Datenfelder oder Tabellen müssen hier einem Teil zugeordnet werden.
 1. **Einheiten statt Einzelfelder.** Zusammengehöriges wird nur gemeinsam übernommen:
    - **Tag** = `dailyData[iso]` + SQIDP-Zellen `boards["J-M"][Kat][Tag]` + Begründungen `reasons["iso|…"]` +
-     `huddleLog[iso]` + `safetyLog[iso]` (`dayUnit`/`applyDays`).
+     `huddleLog[iso]` + `safetyLog[iso]` + Planwerte `plan[iso]` (`dayUnit`/`applyDays`).
    - **Abweichung** = ganzes Objekt aus `state.deviations` (inkl. 5-Why, Phase, `src`).
    - **Konto** = Zeile `users` + Profilbild `user_avatars` (Passwort-Hash nur auf ausdrücklichen Wunsch).
    - **Dashboard** = ganze Zeile `dashboards`; **Stammdaten** = ganzes Dokument `settings`.
