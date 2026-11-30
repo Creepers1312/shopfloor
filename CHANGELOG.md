@@ -9,6 +9,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.7.0] – 2026-11-30
+
 ### Neu
 - **Künftige Tage planen:** Im Huddle-Kalender lassen sich die nächsten drei Monate anklicken. Im Fenster „Planung“
   werden geplante Menge, geplante Stillstände je Art mit Begründung, fällige Aufträge, Inventory-Grenzwert und eine
@@ -202,7 +204,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.6.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/Creepers1312/shopfloor/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Creepers1312/shopfloor/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Creepers1312/shopfloor/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Creepers1312/shopfloor/compare/v1.3.0...v1.4.0
