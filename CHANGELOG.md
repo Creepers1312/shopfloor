@@ -9,6 +9,16 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **Künftige Tage planen:** Im Huddle-Kalender lassen sich die nächsten drei Monate anklicken. Im Fenster „Planung“
+  werden geplante Menge, geplante Stillstände je Art mit Begründung, fällige Aufträge, Inventory-Grenzwert und eine
+  Notiz eingetragen oder ein Revisionstag vorgemerkt. Geplante Tage sind im Kalender gestrichelt mit „PLAN“ markiert.
+  Am Tag selbst ist das Kennzahlen-Fenster mit den Planwerten vorausgefüllt, die Begründungen geplanter Stillstände
+  werden übernommen, und bei einem vorgemerkten Revisionstag wird gleich die Revisions-Erfassung angeboten.
+  Planwerte zählen nicht in Kennzahlen, Grünquoten, Abweichungen, Board, Monatsbericht oder TV-Modus.
+- Die Teil-Wiederherstellung übernimmt Planwerte als Teil des jeweiligen Tages; Tage nur mit Planwerten stehen in der
+  Einzelauswahl als „nur Planwerte“.
+
 ## [1.6.0] – 2026-11-26
 
 ### Neu

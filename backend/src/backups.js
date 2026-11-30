@@ -273,7 +273,7 @@ function startScheduler() {
    Die Sicherung wird mit pg_restore als Text (COPY-Blöcke) gelesen und in Objekte zerlegt; danach werden nur
    die gewählten Teile bzw. einzelnen Datensätze in EINER Transaktion übernommen. Regeln:
      1. Zusammengehöriges kommt als Einheit: ein Tag = Tageswerte + SQIDP-Status + Begründungen + Huddle-Haken +
-        Sicherheitseintrag. Berechnete Werte (OEE, Ampeln) werden nie gespeichert, sondern neu berechnet.
+        Sicherheitseintrag + Planwerte (state.plan). Berechnete Werte (OEE, Ampeln) werden nie gespeichert, sondern neu berechnet.
      2. Zuordnung über eindeutige Kennungen: Abweichungen über id, Konten über Anmeldenamen, Dashboards über id.
         Vorhanden → auf den Stand der Sicherung setzen, sonst neu anlegen. Zähler (seq, users.id) werden nachgezogen.
      3. Verknüpfungen werden erkannt und als Hinweis gemeldet (Abweichung ↔ Tag über created/due).
@@ -282,7 +282,7 @@ function startScheduler() {
      6. Vorher automatische Sicherung, danach Sicherheitsprotokoll mit den Datensätzen.
    Teile: daily | deviations | settings | users | dashboards */
 const PARTS = ["daily", "deviations", "settings", "users", "dashboards"];
-const DAILY_KEYS = ["dailyData", "boards", "huddleLog", "reasons", "safetyLog"];
+const DAILY_KEYS = ["dailyData", "boards", "huddleLog", "reasons", "safetyLog", "plan"];
 
 // Ein Feld im Textformat von COPY entschlüsseln (\N = NULL, Backslash-Folgen)
 function copyField(v) {
@@ -343,18 +343,18 @@ function dayUnit(st, iso) {
   Object.keys(st.reasons || {}).forEach((k) => { if (k.split("|")[0] === iso) reasons[k] = st.reasons[k]; });
   return {
     daily: (st.dailyData || {})[iso] || null, huddle: (st.huddleLog || {})[iso] || null,
-    safety: (st.safetyLog || {})[iso] || null, board, reasons
+    safety: (st.safetyLog || {})[iso] || null, plan: (st.plan || {})[iso] || null, board, reasons
   };
 }
 function unitEmpty(u) {
-  return !u.daily && !u.huddle && !u.safety && !Object.keys(u.board).length && !Object.keys(u.reasons).length;
+  return !u.daily && !u.huddle && !u.safety && !u.plan && !Object.keys(u.board).length && !Object.keys(u.reasons).length;
 }
 // Tage (Einheiten) aus der Sicherung in den aktuellen Stand übernehmen
 function applyDays(cur, bak, days) {
-  ["dailyData", "huddleLog", "safetyLog", "reasons", "boards"].forEach((k) => { if (!cur[k] || typeof cur[k] !== "object") cur[k] = {}; });
+  ["dailyData", "huddleLog", "safetyLog", "plan", "reasons", "boards"].forEach((k) => { if (!cur[k] || typeof cur[k] !== "object") cur[k] = {}; });
   days.forEach((iso) => {
     const u = dayUnit(bak, iso);
-    [["dailyData", "daily"], ["huddleLog", "huddle"], ["safetyLog", "safety"]].forEach(([k, f]) => {
+    [["dailyData", "daily"], ["huddleLog", "huddle"], ["safetyLog", "safety"], ["plan", "plan"]].forEach(([k, f]) => {
       if (u[f] != null) cur[k][iso] = u[f]; else delete cur[k][iso];
     });
     Object.keys(cur.reasons).forEach((k) => { if (k.split("|")[0] === iso) delete cur.reasons[k]; });
@@ -371,7 +371,7 @@ function daysInRange(st, from, to) {
   const set = new Set();
   const add = (iso) => { if (isIso(iso) && (!from || iso >= from) && (!to || iso <= to)) set.add(iso); };
   st = st || {};
-  ["dailyData", "huddleLog", "safetyLog"].forEach((k) => Object.keys(st[k] || {}).forEach(add));
+  ["dailyData", "huddleLog", "safetyLog", "plan"].forEach((k) => Object.keys(st[k] || {}).forEach(add));
   Object.keys(st.reasons || {}).forEach((k) => add(k.split("|")[0]));
   Object.keys(st.boards || {}).forEach((mk) => {
     const m = /^(\d{4})-(\d{1,2})$/.exec(mk);
@@ -386,13 +386,15 @@ function daysInRange(st, from, to) {
 async function inspect(filename) {
   const d = await readDump(filename);
   const st = d.state || {};
-  const days = Object.keys(st.dailyData || {}).filter(isIso).sort();
+  // Tage mit Werten oder (künftige) Tage mit Planwerten
+  const days = [...new Set(Object.keys(st.dailyData || {}).concat(Object.keys(st.plan || {})))].filter(isIso).sort();
   const devs = Array.isArray(st.deviations) ? st.deviations.filter(Boolean) : [];
   const users = (d.tables.users && d.tables.users.rows) || [];
   const dash = ((d.tables.dashboards && d.tables.dashboards.rows) || []).filter((x) => x.visibility !== "standard");
   return {
     filename, createdAt: d.row.created_at, kind: d.row.kind, note: d.row.note,
-    daily: { days: days.length, from: days[0] || null, to: days[days.length - 1] || null, list: days },
+    daily: { days: days.length, from: days[0] || null, to: days[days.length - 1] || null, list: days,
+      planned: days.filter((x) => !(st.dailyData || {})[x] && (st.plan || {})[x]) },
     deviations: {
       total: devs.length, open: devs.filter((x) => x.phase !== "done").length,
       list: devs.map((x) => ({ id: x.id, title: x.title || "Abweichung", cat: x.cat, phase: x.phase, owner: x.owner || "", due: x.due || null, day: devDay(x) }))

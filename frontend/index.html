@@ -468,13 +468,13 @@ dialog::backdrop { background: rgba(10, 14, 22, .45); backdrop-filter: blur(2px)
 .dlg-head h2 { margin: 0; font-size: 16.5px; font-weight: 600; }
 .dlg-body { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
-.field input, .field select, .field textarea {
+.field input, .field select, .field textarea, .plan-outages input {
   width: 100%; font: inherit; font-size: 13.5px; color: var(--ink);
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
   padding: 8px 10px;
 }
 .field textarea { resize: vertical; min-height: 62px; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.field input:focus, .field select:focus, .field textarea:focus, .plan-outages input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
 details.whys { border: 1px solid var(--line); border-radius: 11px; padding: 10px 14px; background: var(--surface-2); }
@@ -595,6 +595,19 @@ details.whys summary::marker { color: var(--accent); }
 .huddle-cal-day.is-today { box-shadow: 0 0 0 2px var(--accent); }
 .huddle-cal-day.selected { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .huddle-cal-day.future { opacity: .4; cursor: default; }
+/* Künftige Tage: planbar (nächste drei Monate), mit Planwerten gestrichelt markiert */
+.huddle-cal-day.future.plannable { opacity: .75; cursor: pointer; border-style: dashed; }
+.huddle-cal-day.planned { opacity: 1; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--ink); }
+.huddle-cal-day.planned .hc-plan { font-size: 9px; font-weight: 700; letter-spacing: .04em; color: var(--accent-2); line-height: 1; margin-top: 2px; }
+.hc-plan-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.lg-swatch.planned { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 2px dashed var(--accent); }
+.plan-outages { display: grid; grid-template-columns: minmax(130px, 1fr) 110px minmax(0, 2fr); gap: 8px 12px; align-items: center; }
+.plan-outages .po-head { font-size: 12px; font-weight: 600; color: var(--muted); }
+.plan-outages input { width: 100%; font-size: 15px; padding: 9px 11px; }
+@media (max-width: 620px) { .plan-outages { grid-template-columns: 1fr 90px; } .plan-outages .po-reason { grid-column: 1 / -1; } .plan-outages .po-head.r { display: none; } }
+.plan-check { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.plan-check input { width: 20px; height: 20px; }
+.daily-plan-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 9px; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: 13.5px; }
 .huddle-topics { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .topic-row { display: flex; align-items: center; gap: 11px; font-size: 14px; cursor: pointer; }
 .topic-row:hover .topic-title { color: var(--accent-2); }
@@ -1036,7 +1049,7 @@ dialog.wizard.rev-dialog .ag-choice { padding: 10px 8px; font-size: 13.5px; text
 @media (max-width: 620px) { .rev-dialog .rev-three { grid-template-columns: 1fr; } }
 .rev-dialog .rev-reason textarea { width: 100%; }
 .dgroup-sum { font-size: 12px; font-weight: 600; color: var(--accent-2); font-variant-numeric: tabular-nums; }
-.dgroup .field input { background: var(--surface); }
+.dgroup .field input, .dgroup .plan-outages input { background: var(--surface); }
 .dgroup .mini-hint { margin: 8px 0 0; }
 .dwarn { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--crit-text); }
 .dwarn[hidden] { display: none; }
@@ -2222,7 +2235,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
         <span class="lg"><span class="lg-swatch" style="background: var(--good)"></span> Huddle vollständig</span>
         <span class="lg"><span class="lg-swatch" style="background: var(--warn)"></span> Unvollständig</span>
         <span class="lg"><span class="lg-swatch" style="background: var(--surface-2); border: 1px solid var(--line)"></span> Kein Eintrag</span>
+        <span class="lg"><span class="lg-swatch planned"></span> Geplant (künftiger Tag mit Planwerten)</span>
       </div>
+      <p class="hc-plan-hint" id="hcPlanHint">Künftige Tage der nächsten drei Monate lassen sich anklicken, um Planwerte vorab einzutragen.</p>
     </div>
   </div>
 
@@ -2970,6 +2985,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <ol class="wz-steps" id="dlSteps" aria-label="Schritte des Huddles"></ol>
     <div class="dlg-body">
       <p class="cf-text" id="dailyDlgSub">Werte für den ausgewählten Tag. Bereits erfasste Werte werden vorausgefüllt.</p>
+      <p class="daily-plan-note" id="dailyPlanNote" hidden></p>
       <div class="dl-layout">
       <div class="dl-main">
       <div class="dtabs" role="tablist" aria-label="Bereiche der Tages-Kennzahlen">
@@ -3225,6 +3241,53 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <div class="dlg-foot">
       <button type="button" class="btn" id="revCancel">Abbrechen</button>
       <button type="submit" class="btn primary" id="revSave">Revisionstag speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Planwerte für einen künftigen Tag -->
+<dialog id="planDialog" class="wizard rev-dialog">
+  <form method="dialog" id="planForm" novalidate>
+    <div class="dlg-head">
+      <h2 id="planTitle">Planung</h2>
+      <div class="wz-tools"><button type="button" class="btn ghost sm" id="planClose" aria-label="Schließen">✕</button></div>
+    </div>
+    <div class="dlg-body">
+      <p class="cf-text" id="planIntro">Planwerte für einen künftigen Tag. Sie zählen <b>nicht</b> in Kennzahlen, Grünquoten, Berichte oder den TV-Modus — am Tag selbst sind sie im Huddle bereits vorausgefüllt und werden dort mit den Ist-Werten ergänzt.</p>
+      <fieldset class="dgroup">
+        <legend>Revisionstag</legend>
+        <label class="plan-check"><input type="checkbox" id="planRev"> Revisionstag vormerken (keine Produktion)</label>
+        <div class="dgrid" id="planRevFields" hidden>
+          <div class="field"><label for="planRevKind">Art des Stillstands (24 h)</label><select id="planRevKind"></select></div>
+          <div class="field"><label for="planRevReason">Begründung</label><input id="planRevReason" maxlength="300" placeholder="Revision"></div>
+        </div>
+      </fieldset>
+      <fieldset class="dgroup" id="planProdGroup">
+        <legend><span class="sq-letter rev-letter" data-cat="P">P</span> Produktion</legend>
+        <div class="dgrid">
+          <div class="field"><label for="planGeplant">Geplante Menge (t)</label><input id="planGeplant" type="number" min="0" max="100000" step="0.01" inputmode="decimal"></div>
+        </div>
+        <div class="plan-outages" id="planOutages">
+          <div class="po-head">Geplanter Stillstand</div><div class="po-head">Stunden</div><div class="po-head r">Begründung (Pflicht bei Stunden &gt; 0)</div>
+        </div>
+      </fieldset>
+      <fieldset class="dgroup">
+        <legend><span class="sq-letter rev-letter" data-cat="C">I</span> Inventory · <span class="sq-letter rev-letter" data-cat="D">D</span> Lieferung</legend>
+        <div class="dgrid">
+          <div class="field"><label for="planInvLim">Inventory-Grenzwert (t)</label><input id="planInvLim" type="number" min="0" max="100000" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="planDue">Aufträge fällig</label><input id="planDue" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="planNote">Notiz für den Huddle</label>
+        <textarea id="planNote" rows="2" maxlength="500" placeholder="z. B. Kundenaudit, Sonderschicht, Materialanlieferung"></textarea>
+      </div>
+      <p class="login-error" id="planError" hidden></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost danger" id="planDelete">Planung löschen</button>
+      <button type="button" class="btn" id="planCancel">Abbrechen</button>
+      <button type="submit" class="btn primary" id="planSave">Planung speichern</button>
     </div>
   </form>
 </dialog>
@@ -4518,7 +4581,7 @@ window.SFM = (function () {
     });
     var seeded = {
       boards: boards, deviations: deviations, dailyData: dailyData, huddleLog: huddleLog,
-      huddle: { date: "", checked: [] }, seq: nextId, safetyLog: {}, reasons: {}
+      huddle: { date: "", checked: [] }, seq: nextId, safetyLog: {}, reasons: {}, plan: {}
     };
     // Board-Zellen mit den aus den Kennzahlen erkannten Abweichungen in Einklang bringen
     var prevState = state;
@@ -4557,13 +4620,14 @@ window.SFM = (function () {
     }));
     var hasDaily = !!(s.dailyData && Object.keys(s.dailyData).length > 0);
     var hasDev = Array.isArray(s.deviations) && s.deviations.length > 0;
-    return !hasBoard && !hasDaily && !hasDev;
+    var hasPlan = !!(s.plan && typeof s.plan === "object" && Object.keys(s.plan).length > 0);
+    return !hasBoard && !hasDaily && !hasDev && !hasPlan;
   }
   // Leeres Board — Startzustand am Server (Testdaten gibt es nur im lokalen Testmodus)
   function emptyState() {
     return {
       boards: {}, deviations: [], dailyData: {}, huddleLog: {},
-      huddle: { date: "", checked: [] }, seq: 1, safetyLog: {}, reasons: {}
+      huddle: { date: "", checked: [] }, seq: 1, safetyLog: {}, reasons: {}, plan: {}
     };
   }
   function freshState() { return SFM.isServer() ? emptyState() : seedState(); }
@@ -4584,6 +4648,7 @@ window.SFM = (function () {
       if (!s.huddleLog || typeof s.huddleLog !== "object") s.huddleLog = {};
       if (!s.safetyLog || typeof s.safetyLog !== "object") s.safetyLog = {};
       if (!s.reasons || typeof s.reasons !== "object") s.reasons = {};
+      if (!s.plan || typeof s.plan !== "object") s.plan = {};   // Planwerte künftiger Tage (zählen nicht in Kennzahlen)
       if (isStateEmpty(s)) return freshState();
       return s;
     } catch (e) { return freshState(); }
@@ -7637,11 +7702,150 @@ window.SFM = (function () {
     updateHuddleHeader();
   }
   function selectHuddleDay(iso) {
-    if (iso > TODAY_ISO) return; // keine Eingaben für die Zukunft
+    // Künftige Tage: keine Ist-Werte, aber Planwerte (nächste drei Monate)
+    if (iso > TODAY_ISO) { if (iso <= PLAN_MAX_ISO) openPlanDialog(iso); return; }
     selectedHuddleIso = iso;
     renderAgenda(); renderHuddleCalendar(); renderHuddleEndInfo();
     showHuddleStage("session");
+    // Vorgemerkter Revisionstag: gleich die Revisions-Erfassung anbieten
+    var pl = planOf(iso);
+    if (pl && pl.revision && !dailyRecord(iso) && can("edit")) {
+      openConfirm({ title: "Revisionstag geplant",
+        text: "Für den " + fmtDate(iso) + " ist ein Revisionstag vorgemerkt (keine Produktion). Jetzt als Revisionstag erfassen?",
+        okLabel: "Revisionstag erfassen", cancelLabel: "Normal erfassen",
+        cb: function () { openRevisionDialog(iso); }, onCancel: function () { openDailyDialog(iso); } });
+      return;
+    }
     openDailyDialog(selectedHuddleIso); // erst jetzt beginnt der eigentliche Huddle mit dem Kennzahlen-Popup
+  }
+
+  /* ---------- Planung künftiger Tage ----------
+     Planwerte liegen getrennt von den Tageswerten in state.plan[iso] und zählen deshalb nirgends mit
+     (Kennzahlen, Grünquoten, Abweichungen, Board, Monatsbericht, TV-Modus). Am Tag selbst füllen sie
+     das Kennzahlen-Fenster vor; Begründungen geplanter Stillstände werden beim Speichern übernommen. */
+  var PLAN_MONTHS = 3;
+  var PLAN_MAX_ISO = isoOf(new Date(Y, M + PLAN_MONTHS, Math.min(TODAY_D, new Date(Y, M + PLAN_MONTHS + 1, 0).getDate())));
+  var PLAN_FIELDS = ["geplant", "auftraegeFaellig", "inventoryGrenzwert"].concat(OUTAGE_KINDS.map(function (o) { return outageKey("G", o.k); }));
+  function planOf(iso) { return (state.plan && state.plan[iso]) || null; }
+  var planDlg = $("#planDialog"), planIso = null;
+  function planError(msg) { var e = $("#planError"); e.hidden = !msg; e.textContent = msg || ""; }
+  function planSyncRev() {
+    var rev = $("#planRev").checked;
+    $("#planRevFields").hidden = !rev;
+    $("#planProdGroup").hidden = rev;
+  }
+  (function buildPlanOutages() {
+    var box = $("#planOutages");
+    OUTAGE_KINDS.forEach(function (o) {
+      var lab = el("label", "", o.label); lab.htmlFor = "planH_" + o.k;
+      var h = document.createElement("input");
+      h.type = "number"; h.min = "0"; h.max = "24"; h.step = "0.25"; h.inputMode = "decimal"; h.id = "planH_" + o.k;
+      h.setAttribute("aria-label", o.label + " — geplante Stunden");
+      var r = document.createElement("input");
+      r.maxLength = 300; r.id = "planR_" + o.k; r.className = "po-reason";
+      r.placeholder = "Begründung"; r.setAttribute("aria-label", o.label + " — Begründung");
+      box.appendChild(lab); box.appendChild(h); box.appendChild(r);
+    });
+    var sel = $("#planRevKind");
+    OUTAGE_KINDS.forEach(function (o) { var op = document.createElement("option"); op.value = o.k; op.textContent = o.label; sel.appendChild(op); });
+  })();
+  function openPlanDialog(iso) {
+    planIso = iso;
+    var pl = planOf(iso) || {}, editable = can("edit");
+    if (!editable && !planOf(iso)) { toast("Für den " + fmtDate(iso) + " sind keine Planwerte erfasst."); return; }
+    var d = parseIso(iso);
+    $("#planTitle").textContent = "Planung — " + WD_SHORT[new Date(d.y, d.m, d.d).getDay()] + " " + fmtDate(iso);
+    var val = function (v) { v = numOrNull(v); return v == null ? "" : String(v); };
+    var reasons = pl.reasons || {};
+    $("#planRev").checked = !!pl.revision;
+    $("#planRevKind").value = pl.revisionKind || "orga";
+    $("#planRevReason").value = pl.revision ? (reasons["plan-" + (pl.revisionKind || "orga")] || "") : "";
+    $("#planGeplant").value = val(pl.geplant);
+    OUTAGE_KINDS.forEach(function (o) {
+      $("#planH_" + o.k).value = pl.revision ? "" : val(pl[outageKey("G", o.k)]);
+      $("#planR_" + o.k).value = pl.revision ? "" : (reasons["plan-" + o.k] || "");
+    });
+    $("#planInvLim").value = numOrNull(pl.inventoryGrenzwert) != null ? val(pl.inventoryGrenzwert) : (planOf(iso) ? "" : String(settings.inventoryLimit));
+    $("#planDue").value = val(pl.auftraegeFaellig);
+    $("#planNote").value = pl.note || "";
+    planDlg.querySelectorAll(".rev-letter").forEach(function (l) { l.style.background = catColor(l.dataset.cat); });
+    planDlg.querySelectorAll("input, select, textarea").forEach(function (x) { x.disabled = !editable; });
+    $("#planSave").hidden = !editable;
+    $("#planDelete").hidden = !(editable && planOf(iso));
+    $("#planCancel").textContent = editable ? "Abbrechen" : "Schließen";
+    planSyncRev(); planError(null);
+    planDlg.showModal();
+  }
+  $("#planRev").addEventListener("change", planSyncRev);
+  $("#planForm").addEventListener("input", function () { planError(null); });
+  $("#planCancel").addEventListener("click", function () { planDlg.close(); });
+  $("#planClose").addEventListener("click", function () { planDlg.close(); });
+  $("#planDelete").addEventListener("click", function () {
+    if (!can("edit") || !planIso) return;
+    var iso = planIso;
+    appConfirm("Planung löschen?", "Die Planwerte für den " + fmtDate(iso) + " werden entfernt.", "Löschen", true, function () {
+      if (state.plan) delete state.plan[iso];
+      save(); planDlg.close(); renderHuddleCalendar();
+      toast("Planung gelöscht — " + fmtDate(iso));
+    });
+  });
+  $("#planForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!can("edit") || !planIso) { planDlg.close(); return; }
+    var rev = $("#planRev").checked;
+    var ids = ["planInvLim", "planDue"].concat(rev ? [] : ["planGeplant"].concat(OUTAGE_KINDS.map(function (o) { return "planH_" + o.k; })));
+    var bad = ids.map(function (id) { return $("#" + id); }).filter(function (inp) { return !inp.checkValidity(); })[0];
+    if (bad) { bad.reportValidity(); return; }
+    var num = function (id) { return numOrNull($("#" + id).value); };
+    var pl = { reasons: {} };
+    if (rev) {
+      var kind = $("#planRevKind").value;
+      pl.revision = true; pl.revisionKind = kind;
+      pl.reasons["plan-" + kind] = $("#planRevReason").value.trim() || "Revision";
+    } else {
+      pl.geplant = num("planGeplant");
+      var sum = 0, missing = null;
+      OUTAGE_KINDS.forEach(function (o) {
+        var h = num("planH_" + o.k), r = $("#planR_" + o.k).value.trim();
+        pl[outageKey("G", o.k)] = h;
+        sum += h || 0;
+        if (h > 0) { if (r) pl.reasons["plan-" + o.k] = r; else if (!missing) missing = o; }
+      });
+      if (sum > 24) { planError("Die geplanten Stillstände ergeben mehr als 24 Stunden."); return; }
+      if (missing) { planError("Bitte den geplanten Stillstand „" + missing.label + "“ begründen."); $("#planR_" + missing.k).focus(); return; }
+    }
+    pl.inventoryGrenzwert = num("planInvLim");
+    pl.auftraegeFaellig = num("planDue");
+    pl.note = $("#planNote").value.trim() || null;
+    // Nur die Vorgabe aus den Stammdaten ist kein eigener Planwert
+    var empty = !rev && !pl.note && PLAN_FIELDS.every(function (k) {
+      return pl[k] == null || (k === "inventoryGrenzwert" && pl[k] === numOrNull(settings.inventoryLimit));
+    });
+    if (empty) { planError("Bitte mindestens einen Planwert eintragen — oder die Planung löschen."); return; }
+    Object.keys(pl).forEach(function (k) { if (pl[k] == null) delete pl[k]; });
+    pl.by = currentUser ? currentUser.name : "";
+    pl.at = new Date().toISOString();
+    if (!state.plan) state.plan = {};
+    state.plan[planIso] = pl;
+    save(); planDlg.close(); renderHuddleCalendar();
+    toast("Planung gespeichert — " + fmtDate(planIso));
+  });
+  // Planwerte ins Kennzahlen-Fenster übernehmen (nur, solange der Tag noch keine Werte hat)
+  function planPrefill(iso) {
+    var pl = planOf(iso);
+    if (!pl || dailyRecord(iso)) return null;
+    var rec = emptyDailyRecord();
+    PLAN_FIELDS.forEach(function (k) { if (numOrNull(pl[k]) != null) rec[k] = numOrNull(pl[k]); });
+    return rec;
+  }
+  // Begründungen geplanter Stillstände übernehmen, wenn der Tag dafür noch keine hat
+  function planApplyReasons(iso, rec) {
+    var pl = planOf(iso);
+    if (!pl || !pl.reasons) return;
+    OUTAGE_KINDS.forEach(function (o) {
+      var t = pl.reasons["plan-" + o.k];
+      if (t && numOrNull(rec[outageKey("G", o.k)]) > 0 && !getReason(iso, "P", "plan-" + o.k)) setReason(iso, "P", "plan-" + o.k, t);
+    });
   }
 
   /* ---------- Huddle-Kalender ---------- */
@@ -7650,7 +7854,9 @@ window.SFM = (function () {
     var wrap = $("#huddleCal");
     wrap.innerHTML = "";
     $("#hcMonthLabel").textContent = MONTH_NAMES[hcM] + " " + hcY;
-    $("#hcNextMonth").disabled = (hcY === Y && hcM === M);
+    var maxP = parseIso(PLAN_MAX_ISO);
+    $("#hcNextMonth").disabled = (hcY * 12 + hcM) >= (maxP.y * 12 + maxP.m);
+    $("#hcPlanHint").hidden = !can("edit");
     WD_SHORT.forEach(function (wd, i) {
       // Wochenstart Montag: So (0) ans Ende schieben
       wrap.appendChild(el("div", "huddle-cal-wd", WD_SHORT[(i + 1) % 7]));
@@ -7661,16 +7867,23 @@ window.SFM = (function () {
     var days = new Date(hcY, hcM + 1, 0).getDate();
     for (var d = 1; d <= days; d++) {
       var iso = isoOf(new Date(hcY, hcM, d));
-      var future = iso > TODAY_ISO;
+      var future = iso > TODAY_ISO, pl = planOf(iso);
+      var plannable = future && iso <= PLAN_MAX_ISO && (can("edit") || !!pl);
+      var planned = !!pl && !dailyRecord(iso) && iso >= TODAY_ISO;
       var st = future ? "" : dayHuddleStatus(hcY, hcM, d);
       var cls = "huddle-cal-day" + (st === "full" ? " full" : st === "partial" ? " partial" : "") +
-        (iso === TODAY_ISO ? " is-today" : "") + (iso === selectedHuddleIso ? " selected" : "") + (future ? " future" : "");
+        (iso === TODAY_ISO ? " is-today" : "") + (iso === selectedHuddleIso ? " selected" : "") + (future ? " future" : "") +
+        (plannable ? " plannable" : "") + (planned ? " planned" : "");
       var btn = el("button", cls, String(d));
       btn.type = "button";
-      btn.disabled = future;
-      var isRev = !future && dailyRecord(iso) && dailyRecord(iso).revision;
+      btn.disabled = future && !plannable;
+      var isRev = (!future && dailyRecord(iso) && dailyRecord(iso).revision) || (planned && pl.revision);
       if (isRev) btn.classList.add("revision");
-      btn.title = future ? "" : fmtDate(iso) + ": " + (isRev ? "Revisionstag · " : "") + (st === "full" ? "vollständig" : st === "partial" ? "unvollständig" : "kein Eintrag");
+      if (planned) btn.appendChild(el("span", "hc-plan", "PLAN"));
+      btn.title = future
+        ? (plannable ? fmtDate(iso) + ": " + (pl ? "Planwerte erfasst" + (pl.revision ? " · Revisionstag vorgemerkt" : "") : "Planwerte eintragen") : "")
+        : fmtDate(iso) + ": " + (isRev ? (planned ? "Revisionstag vorgemerkt · " : "Revisionstag · ") : "") + (planned && !pl.revision ? "Planwerte vorhanden · " : "") +
+          (st === "full" ? "vollständig" : st === "partial" ? "unvollständig" : "kein Eintrag");
       (function (iso2) { btn.addEventListener("click", function () { selectHuddleDay(iso2); }); })(iso);
       wrap.appendChild(btn);
     }
@@ -7680,7 +7893,7 @@ window.SFM = (function () {
     renderHuddleCalendar();
   });
   $("#hcNextMonth").addEventListener("click", function () {
-    if (hcY === Y && hcM === M) return;
+    if ($("#hcNextMonth").disabled) return;
     hcM++; if (hcM > 11) { hcM = 0; hcY++; }
     renderHuddleCalendar();
   });
@@ -8512,8 +8725,13 @@ window.SFM = (function () {
   $("#dfGrund").addEventListener("input", updateDailyTabMarks);
   function openDailyDialog(iso) {
     editingDailyIso = iso;
-    var rec = dailyRecord(iso) || emptyDailyRecord();
+    var fromPlan = planPrefill(iso);
+    var rec = dailyRecord(iso) || fromPlan || emptyDailyRecord();
     var editable = can("edit");
+    var pn = $("#dailyPlanNote"), plx = planOf(iso);
+    pn.hidden = !(fromPlan || (plx && plx.note && !dailyRecord(iso)));
+    pn.textContent = "Geplant: " + [fromPlan ? "Planwerte sind vorausgefüllt — bitte prüfen und die Ist-Werte ergänzen" : "",
+      plx && plx.note ? "Notiz: " + plx.note : ""].filter(Boolean).join(" · ");
     $("#dailyDlgTitle").textContent = "Tages-Kennzahlen — " + fmtDate(iso) + (iso === TODAY_ISO ? " (heute)" : "");
     $("#dailyDlgSub").textContent = editable
       ? (rec.revision ? "Revisionstag — keine Produktion. Für Änderungen an Sicherheit, Inventory oder Lieferung am einfachsten „Revision“ verwenden."
@@ -8572,6 +8790,7 @@ window.SFM = (function () {
     rec.grund = $("#dfGrund").value.trim() || null;
     reopenAgenda(editingDailyIso, changedCats(state.dailyData[editingDailyIso], rec));
     state.dailyData[editingDailyIso] = rec;
+    planApplyReasons(editingDailyIso, rec);
     syncAgendaStatusAll(editingDailyIso);
     var goOn = dailyGoOn; dailyGoOn = false;
     save(); dailyDlg.close(); renderAll();
@@ -8629,7 +8848,8 @@ window.SFM = (function () {
   function openRevisionDialog(iso) {
     if (!can("edit") || !iso) return;
     revIso = iso;
-    var rec = dailyRecord(iso) || {};
+    var pl = !dailyRecord(iso) && planOf(iso);
+    var rec = dailyRecord(iso) || (pl ? { inventoryGrenzwert: pl.inventoryGrenzwert, auftraegeFaellig: pl.auftraegeFaellig } : {});
     $("#revTitle").textContent = "Revisionstag — " + fmtDate(iso);
     revDlg.querySelectorAll(".rev-letter").forEach(function (l) { l.style.background = catColor(l.dataset.cat); });
     revSafety = safetyStateOf(iso) || "none";
@@ -8649,8 +8869,9 @@ window.SFM = (function () {
     });
     // War der Tag schon ein Revisionstag, die gewählte Art übernehmen
     var prevKind = OUTAGE_KINDS.filter(function (o) { return numOrNull(rec[outageKey("G", o.k)]) === REV_HOURS; })[0];
-    kindSel.value = rec.revision && prevKind ? prevKind.k : "orga";
-    $("#revPlanReason").value = getReason(iso, "P", "plan-" + kindSel.value) || "Revision";
+    kindSel.value = rec.revision && prevKind ? prevKind.k : (pl && pl.revision && pl.revisionKind) || "orga";
+    $("#revPlanReason").value = getReason(iso, "P", "plan-" + kindSel.value) ||
+      (pl && pl.reasons && pl.reasons["plan-" + kindSel.value]) || "Revision";
     $("#revSafetyReason").value = revSafety !== "none" ? getReason(iso, "S", revSafety) : "";
     $("#revInvReason").value = getReason(iso, "C", "inv");
     $("#revOtdReason").value = getReason(iso, "D", "otd");
@@ -8798,7 +9019,7 @@ window.SFM = (function () {
       setTimeout(function () { t.remove(); }, 260);
     }, actionLabel ? 6000 : 3000);
   }
-  var confirmDlg = $("#confirmDialog"), confirmCb = null;
+  var confirmDlg = $("#confirmDialog"), confirmCb = null, confirmCancelCb = null;
   function openConfirm(opts) {
     $("#cfTitle").textContent = opts.title;
     $("#cfText").textContent = opts.text;
@@ -8807,7 +9028,9 @@ window.SFM = (function () {
     ok.classList.toggle("danger-solid", !!opts.danger);
     ok.classList.toggle("primary", !opts.danger);
     $("#cfCancel").hidden = !!opts.alertOnly;
+    $("#cfCancel").textContent = opts.cancelLabel || "Abbrechen";
     confirmCb = opts.cb || null;
+    confirmCancelCb = opts.onCancel || null;
     confirmDlg.showModal();
   }
   function appConfirm(title, text, okLabel, danger, cb) {
@@ -8818,10 +9041,14 @@ window.SFM = (function () {
   }
   $("#cfOk").addEventListener("click", function () {
     confirmDlg.close();
-    var cb = confirmCb; confirmCb = null;
+    var cb = confirmCb; confirmCb = null; confirmCancelCb = null;
     if (cb) cb();
   });
-  $("#cfCancel").addEventListener("click", function () { confirmCb = null; confirmDlg.close(); });
+  $("#cfCancel").addEventListener("click", function () {
+    confirmCb = null; confirmDlg.close();
+    var cc = confirmCancelCb; confirmCancelCb = null;
+    if (cc) cc();
+  });
 
   /* ---------- Tab-Zähler ---------- */
   function updateBadges() {
@@ -9378,6 +9605,7 @@ window.SFM = (function () {
     if (!state.huddle) state.huddle = { date: "", checked: [] };
     if (!state.dailyData || typeof state.dailyData !== "object") state.dailyData = {};
     if (!state.huddleLog || typeof state.huddleLog !== "object") state.huddleLog = {};
+    if (!state.plan || typeof state.plan !== "object") state.plan = {};
     save();
     if (Array.isArray(obj.users) && obj.users.length) saveUsers(obj.users);
     if (obj.settings && typeof obj.settings === "object") {
@@ -9606,7 +9834,8 @@ window.SFM = (function () {
   // Einträge für die Einzelauswahl: [Kennung, Text, Zusatz]
   function rsItems(key, c) {
     if (key === "daily") return c.daily.list.slice().reverse().map(function (iso) {
-      var d = parseIso(iso); return [iso, WD_SHORT[new Date(d.y, d.m, d.d).getDay()] + " " + fmtDate(iso), ""];
+      var d = parseIso(iso); return [iso, WD_SHORT[new Date(d.y, d.m, d.d).getDay()] + " " + fmtDate(iso),
+        (c.daily.planned || []).indexOf(iso) >= 0 ? "nur Planwerte" : ""];
     });
     if (key === "deviations") return c.deviations.list.slice().reverse().map(function (x) {
       return [x.id, "[" + letterOf(x.cat) + "] " + x.title, [x.owner, phaseName(x.phase), x.day ? fmtDate(x.day) : ""].filter(Boolean).join(" · ")];
@@ -10705,6 +10934,26 @@ window.SFM = (function () {
         ] }
       ],
       tip: "Ergibt sich bei Sicherheit, Inventory oder Lieferung eine Abweichung, ist die Begründung direkt im Fenster Pflicht. Im Kalender trägt der Tag danach ein „R“." },
+
+    { id: "planung", group: "Täglicher Ablauf", title: "Künftige Tage planen",
+      intro: "Was schon vorher feststeht — geplante Menge, Wartungen, Formatwechsel, fällige Aufträge oder ein Revisionstag — lässt sich bis zu drei Monate im Voraus eintragen. Am Tag selbst ist es im Huddle bereits vorausgefüllt.",
+      flow: ["Künftigen Tag im Kalender wählen", "Planwerte eintragen", "Am Tag: Werte prüfen & ergänzen"],
+      sections: [
+        { h: "So geht’s", img: "planung", cap: "Fenster „Planung“ für einen künftigen Tag", small: true, steps: [
+          ["Tag wählen", "Im Daily Huddle im Kalender mit ▶ zum gewünschten Monat blättern und den Tag anklicken (die nächsten drei Monate)."],
+          ["Produktion", "Geplante Menge und geplante Stillstände je Art in Stunden. Zu jedem Stillstand gehört eine Begründung."],
+          ["Inventory & Lieferung", "Inventory-Grenzwert (Vorgabe aus den Stammdaten) und die Zahl der fälligen Aufträge."],
+          ["Revisionstag", "„Revisionstag vormerken“ ankreuzen, Art und Begründung des 24-h-Stillstands wählen."],
+          ["Notiz", "Hinweis für die Runde, z. B. „Kundenaudit“ oder „Sonderschicht“."],
+          ["Speichern", "Der Tag erscheint im Kalender gestrichelt mit „PLAN“ (vorgemerkter Revisionstag zusätzlich mit „R“). Ändern oder löschen: Tag erneut anklicken."]
+        ] },
+        { h: "Am Tag selbst", list: [
+          "Das Kennzahlen-Fenster ist mit den Planwerten vorausgefüllt; ein Hinweis zeigt das und die Notiz. Ist-Werte ergänzen, Planwerte bei Bedarf korrigieren.",
+          "Die Begründungen geplanter Stillstände werden beim Speichern übernommen — sie müssen im Huddle nicht neu eingegeben werden.",
+          "Bei einem vorgemerkten Revisionstag fragt das Board gleich, ob der Tag als Revisionstag erfasst werden soll; Art, Begründung und Planwerte sind dann vorbelegt."
+        ], note: "Planwerte zählen nirgends mit: nicht in Kennzahlen, Grünquoten, Abweichungen, SQIDP-Board, Monatsbericht oder TV-Modus. Erst die im Huddle gespeicherten Werte zählen." }
+      ],
+      tip: "Lesende Konten sehen vorhandene Planungen, können sie aber nicht ändern." },
 
     { id: "massnahmen", group: "Täglicher Ablauf", title: "Abweichungen & Maßnahmen (PDCA)",
       intro: "Abweichungen, deren Ursache abgestellt werden muss, werden als Maßnahme verfolgt. Jede durchläuft den PDCA-Zyklus — Plan, Do, Check, Act — bis sie abgeschlossen ist.",

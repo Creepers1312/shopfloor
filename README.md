@@ -13,8 +13,8 @@ Läuft als Docker-Compose-Stack mit PostgreSQL. Alle Geräte einer Linie sehen d
 | SQIDP-Board | Monatsboard Sicherheit, Qualität, Inventory, Lieferung, Produktivität |
 | Maßnahmen | Abweichungen mit Art, PDCA-Phase, Verantwortlichem und 5-Why-Analyse; Schlagwortsuche auch in abgeschlossenen Maßnahmen |
 | Abweichungs-Tracking | Alle Abweichungen eines Zeitraums mit Schlagwortsuche, Filtern nach Kategorie, Art und Quelle, Summen je Art und CSV-Export |
-| Daily Huddle | Kalender, Timer mit Start, Pause und Zurücksetzen, geführte Agenda, Erfassung der Tageskennzahlen, „Huddle ENDE“ |
-| Tagesbericht | Bericht je Tag, Versand per E-Mail |
+| Daily Huddle | Kalender, Timer mit Start, Pause und Zurücksetzen, geführte Agenda, Erfassung der Tageskennzahlen, „Huddle ENDE“; Planwerte für die nächsten drei Monate (am Tag vorausgefüllt) |
+| Tagesbericht | Bericht je Tag |
 
 Die Produktionsmenge wird in drei Teile erfasst: Gutmenge im ersten Durchlauf (First Pass Yield), mit Nacharbeit verwendbar und Ausschuss (Absandung / Kreislaufmaterial).
 

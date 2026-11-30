@@ -37,6 +37,13 @@ const W = 1440, H = 900;
   await p.locator('#view-board button.cell.nok').nth(3).click(); await wait(400); await shot('board-tag', { clip: await box('dialog[open]', 28) }); await p.keyboard.press('Escape'); await wait(200);
   // Huddle
   await p.click('.tab[data-view="huddle"]'); await wait(500); await shot('huddle-kalender');
+  // Planung eines künftigen Tags (nicht speichern)
+  await p.click('#hcNextMonth'); await wait(300);
+  await p.locator('#huddleCal .huddle-cal-day:not(.pad)').nth(9).click(); await wait(400);
+  await p.fill('#planGeplant', '48'); await p.fill('#planH_ruest', '1.5'); await p.fill('#planR_ruest', 'Formatwechsel Linie 2');
+  await p.fill('#planDue', '14'); await p.fill('#planNote', 'Kundenaudit ab 10 Uhr');
+  await shot('planung', { clip: await box('dialog[open]', 28) }); await p.click('#planCancel'); await wait(200);
+  await p.click('#hcPrevMonth'); await wait(300);
   await p.click('.huddle-cal-day:has-text("23")'); await wait(800); await shot('huddle-kennzahlen');
   await p.click('#dtab-prod'); await wait(300); await shot('huddle-produktion');
   await p.click('#dailyDlgClose'); await wait(500);
