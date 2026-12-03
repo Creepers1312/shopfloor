@@ -1582,6 +1582,8 @@ kbd {
 .detail-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
 .detail-legend-swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; flex: none; }
 .detail-legend-item.dashed .detail-legend-swatch { border-radius: 50%; border-style: dashed; }
+.detail-legend-swatch.rev { background: color-mix(in srgb, var(--muted) 35%, transparent); border-color: transparent; border-radius: 2px; }
+.chart-tooltip-rev { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 2px 0 4px; }
 .detail-chart-stats { display: flex; gap: 18px; flex-wrap: wrap; }
 .detail-stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
 .detail-stat-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
@@ -4715,6 +4717,47 @@ window.SFM = (function () {
   }
   // width/height: echte Pixelgröße (im Dashboard-Widget), sonst 420×190 und mit der Breite skaliert
   // fixed: true = Achse fest von 0 bis 100 (%); [min, max] = eigener Bereich (null = automatisch)
+  /* Revisionstage in Diagrammen: grauer Balken über die ganze Höhe (Tag ohne Produktion), vorgemerkte
+     künftige Revisionstage heller und gestrichelt umrandet. "done" | "plan" | null */
+  function revisionMark(iso) {
+    var r = dailyRecord(iso);
+    if (r) return r.revision ? "done" : null;
+    var pl = planOf(iso);
+    return pl && pl.revision && iso > TODAY_ISO ? "plan" : null;
+  }
+  // bands: [{ x0, x1, kind, from, to }] in Pixeln; top/bottom = Zeichenfläche
+  function revisionBandsSvg(bands, top, bottom, small) {
+    var out = "";
+    bands.forEach(function (b) {
+      var wdt = Math.max(3, b.x1 - b.x0), x = b.x0 - (wdt - (b.x1 - b.x0)) / 2;
+      var tip = (b.kind === "plan" ? "Revision geplant: " : "Revisionstag: ") + fmtDate(b.from) + (b.to !== b.from ? " – " + fmtDate(b.to) : "");
+      out += '<g class="rev-band"><rect x="' + x.toFixed(1) + '" y="' + top + '" width="' + wdt.toFixed(1) + '" height="' + (bottom - top).toFixed(1) +
+        '" fill="var(--muted)" opacity="' + (b.kind === "plan" ? 0.09 : 0.2) + '"' +
+        (b.kind === "plan" ? ' stroke="var(--muted)" stroke-dasharray="3 3" stroke-opacity="0.7"' : "") + '><title>' + tip + '</title></rect>';
+      if (!small && wdt >= 9) {
+        out += '<text x="' + (x + wdt / 2).toFixed(1) + '" y="' + (top + 10) + '" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted)">' +
+          (wdt >= 46 ? "Revision" : "R") + '</text>';
+      }
+      out += "</g>";
+    });
+    return out;
+  }
+  // Aufeinanderfolgende Revisionstage zu einem Balken zusammenfassen. pos(i) = Mitte, step = Tagesbreite
+  function revisionBands(isos, pos, step, minX, maxX) {
+    var bands = [], cur = null;
+    isos.forEach(function (iso, i) {
+      var k = revisionMark(iso);
+      if (cur && (k !== cur.kind || i !== cur.last + 1)) { bands.push(cur); cur = null; }
+      if (!k) return;
+      if (!cur) cur = { kind: k, first: i, last: i, from: iso, to: iso };
+      else { cur.last = i; cur.to = iso; }
+    });
+    if (cur) bands.push(cur);
+    return bands.map(function (b) {
+      return { kind: b.kind, from: b.from, to: b.to,
+        x0: Math.max(minX, pos(b.first) - step / 2), x1: Math.min(maxX, pos(b.last) + step / 2) };
+    });
+  }
   function sparkline(values, target, labels, color, width, height, fixed) {
     color = color || "var(--accent)";
     var w = width || 420, h = height || 190, padL = 38, padR = 12, padT = 12, padB = h < 80 ? 6 : 26;
@@ -4758,6 +4801,22 @@ window.SFM = (function () {
         svg += '<line x1="' + tx + '" y1="' + (h - padB) + '" x2="' + tx + '" y2="' + (h - padB + 4) + '" stroke="var(--muted)" stroke-width="1"></line>';
         svg += '<text x="' + tx + '" y="' + (h - 6) + '" text-anchor="' + anchor + '" font-size="11" fill="var(--muted)">' + fmtDateShort(labels[idx]) + '</text>';
       }
+    }
+    if (labels && labels.length > 1 && labels[0]) {
+      var stepS = n > 1 ? (w - padL - padR) / (n - 1) : (w - padL - padR), rbands = [];
+      for (var dtR = dateOnly(labels[0]), endR = dateOnly(labels[n - 1]); dtR <= endR; dtR.setDate(dtR.getDate() + 1)) {
+        var isoR = isoOf(dtR), kR = revisionMark(isoR);
+        if (!kR) continue;
+        var at = labels.indexOf(isoR), posR;
+        if (at >= 0) posR = px(at);
+        else { var k2 = 0; while (k2 < n - 1 && labels[k2 + 1] < isoR) k2++; posR = (px(k2) + px(k2 + 1)) / 2; }
+        var last = rbands[rbands.length - 1];
+        if (last && Math.abs(last.pos - posR) < 0.5) { last.to = isoR; continue; }
+        rbands.push({ pos: posR, kind: kR, from: isoR, to: isoR });
+      }
+      svg += revisionBandsSvg(rbands.map(function (b) {
+        return { kind: b.kind, from: b.from, to: b.to, x0: Math.max(padL, b.pos - stepS * 0.35), x1: Math.min(w - padR, b.pos + stepS * 0.35) };
+      }), padT, h - padB, h < 80);
     }
     svg += '<line x1="' + padL + '" y1="' + (h - padB) + '" x2="' + (w - padR) + '" y2="' + (h - padB) + '" stroke="var(--muted)" stroke-width="1" opacity="0.5"></line>';
     if (target != null) {
@@ -5561,6 +5620,9 @@ window.SFM = (function () {
       svg += '<line x1="' + tx + '" y1="' + plotBottom + '" x2="' + tx + '" y2="' + (plotBottom + 4) + '" stroke="var(--grid)" stroke-width="1"></line>';
       svg += '<text x="' + tx + '" y="' + (h - 4) + '" text-anchor="' + anchor + '" font-size="10" fill="var(--muted)">' + fmtDateShort(isos[idx]) + '</text>';
     }
+    // Revisionstage als grauer Balken hinter den Linien
+    var stepM = n > 1 ? (w - padL - padR) / (n - 1) : (w - padL - padR);
+    svg += revisionBandsSvg(revisionBands(isos, px, stepM, padL, w - padR), padT, plotBottom, small);
     // Überschreitungsfläche (z. B. Inventory über Grenzwert) — je Segment nur, wenn mindestens
     // ein Endpunkt die Referenzlinie überschreitet. Läuft vor den Linien, damit diese darüberliegen.
     if (group.overflowIndex != null) {
@@ -5653,6 +5715,8 @@ window.SFM = (function () {
 
       tip.textContent = "";
       tip.appendChild(el("div", "chart-tooltip-date", fmtDate(isos[i])));
+      var rvk = revisionMark(isos[i]);
+      if (rvk) tip.appendChild(el("div", "chart-tooltip-rev", rvk === "plan" ? "Revision geplant" : "Revisionstag — keine Produktion"));
       group.fields.forEach(function (f, fi) {
         var v = series[fi][i];
         var row = el("div", "chart-tooltip-row");
@@ -6072,10 +6136,17 @@ window.SFM = (function () {
     var card = el("div", "card detail-chart-card dw-chart-card");
     var head = el("div", "detail-chart-head");
     head.appendChild(el("div", "detail-chart-title", group.title));
-    // Ein einzelner Wert braucht keine Legende — der Titel nennt ihn
-    if (group.fields.length > 1) {
+    // Ein einzelner Wert braucht keine Legende — der Titel nennt ihn; Revisionstage im Zeitraum bekommen einen Eintrag
+    var hasRev = data.isos.some(revisionMark);
+    if (group.fields.length > 1 || hasRev) {
       var legend = el("div", "detail-chart-legend");
-      group.fields.forEach(function (f) { legend.appendChild(buildDetailLegendItem(f)); });
+      if (group.fields.length > 1) group.fields.forEach(function (f) { legend.appendChild(buildDetailLegendItem(f)); });
+      if (hasRev) {
+        var ri = el("span", "detail-legend-item rev");
+        ri.appendChild(el("span", "detail-legend-swatch rev"));
+        ri.appendChild(document.createTextNode("Revision"));
+        legend.appendChild(ri);
+      }
       head.appendChild(legend);
     }
     card.appendChild(head);
@@ -11037,10 +11108,11 @@ window.SFM = (function () {
       intro: "Das Dashboard ist die Startseite nach der Anmeldung. Es zeigt die Lage der Linie für einen frei wählbaren Zeitraum.",
       sections: [
         { h: "Aufbau", img: "dashboard", cap: "Dashboard „Standard“ im Zeitraum Monat", list: [
-          "<b>Monatsbilanz SQIDP</b> — Grünquote je Kategorie: Anteil grüner Tage an den bewerteten Tagen.",
+          "<b>Monatsbilanz SQIDP</b> — grüne, gelbe (in Toleranz) und rote Tage je Kategorie; Grünquote = Anteil grüner Tage an den bewerteten Tagen.",
           "<b>OEE</b> mit Verfügbarkeit, Leistung und Qualität, <b>First Pass Yield</b> und <b>Termintreue</b> mit Ziellinie und Vergleich zum Vorzeitraum.",
           "<b>Kacheln</b> — Tage unfallfrei, offene Maßnahmen, Ausfälle, Mengen, Inventory und weitere Werte.",
-          "Farben: grün = Ziel erreicht, gelb/orange = knapp darunter, rot = deutlich darunter. Die Kacheln Ausschuss und Ungeplante Produktionsausfälle werden gelb bis zum Grenzwert und rot darüber. Ziele und Grenzwerte stehen in den Stammdaten."
+          "Farben: grün = Ziel erreicht, gelb/orange = knapp darunter, rot = deutlich darunter. Die Kacheln Ausschuss und Ungeplante Produktionsausfälle werden gelb bis zum Grenzwert und rot darüber. Ziele und Grenzwerte stehen in den Stammdaten.",
+          "<b>Revisionstage</b> erscheinen in allen Verlaufsdiagrammen als grauer Balken über die ganze Höhe (mehrere Tage hintereinander als ein Balken, beschriftet mit „R“ bzw. „Revision“). So ist ein Einbruch oder eine Lücke im Verlauf sofort erklärt. Vorgemerkte künftige Revisionstage sind heller und gestrichelt umrandet. Beim Überfahren mit der Maus steht „Revisionstag — keine Produktion“ im Hinweisfenster."
         ] },
         { h: "Zeitraum wählen", steps: [
           ["Tag, Arbeitswoche, Monat, Jahr, Zeitraum", "Oben umschalten und mit ◀ ▶ blättern. „Aktueller Monat“ und „Aktuelle Arbeitswoche“ springen zurück ins Heute."],

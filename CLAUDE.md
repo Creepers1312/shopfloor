@@ -98,6 +98,8 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   (`dwRenderChart` + ResizeObserver, Container-Abfragen). Multigraph: max. 5 Werte, max. 2 Einheiten (Achsen). Achse je Widget `scale` (`auto` | `fixed` = 0–100 % bzw. ab 0 | `custom` mit
   `ranges` = `[[min|null, max|null], …]` je Achse, `dwCleanScale`)
   für Diagramme und KPI-Karten fpy/otd (`sparkline(…, fixed)`, `multiFieldChartSvg` mit `group.scale`).
+  Revisionstage: `revisionMark(iso)` (done/plan) → `revisionBands`/`revisionBandsSvg` (grauer Balken hinter den Linien,
+  in `sparkline` zwischen den Nachbarpunkten, wenn der Tag keinen Wert hat), Legende „Revision“, Tooltip-Zeile.
 - **Ampel-Grenzwerte** `settings.limits` (`scrapPct` = Ausschuss % der produzierten Menge, `outageHours` = ungeplante
   Ausfälle je Tag): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).

@@ -15,6 +15,9 @@ als `SCRIPT_VERSION` in `deploy.sh`.
   statt rot. Die Monatsbilanz im Board und im Dashboard zählt grün · gelb · rot; die Grünquote bleibt der Anteil
   grüner Tage. Auch TV-Modus, Tagesbericht, CSV-Export und Monatsbericht zeigen „in Toleranz“. Gelbe Tage bleiben
   Abweichungen mit Begründungspflicht; Mengenabweichung, Nacharbeit oder von Hand erfasste Abweichungen bleiben rot.
+- **Revisionstage in den Diagrammen:** Alle Verlaufsdiagramme (Kennzahl-Karten, Detail-Diagramme, eigene Widgets)
+  zeigen Revisionstage als grauen Balken; aufeinanderfolgende Tage werden zusammengefasst, vorgemerkte künftige
+  Revisionen sind gestrichelt. Legende „Revision“ und Hinweis im Tooltip.
 
 ## [1.7.0] – 2026-11-30
 
