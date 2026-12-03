@@ -9,6 +9,31 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.10.0] – 2026-12-03
+
+### Neu
+- **SQIDP-Board: Dunkelgrün = mehr produziert als geplant.** Weicht Produktivität nur ab, weil mehr als geplant
+  produziert wurde (keine ungeplanten Ausfälle, keine anderen Abweichungen), ist das Feld dunkelgrün mit Haken statt
+  rot. Es bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün. Die Monatsbilanz zählt
+  grün · über Plan · gelb · rot – auch im Dashboard, TV-Modus, Tagesbericht, CSV-Export und Monatsbericht. Mehr als
+  geplant zusammen mit ungeplanten Ausfällen im Grenzwert ergibt gelb statt rot.
+
+### Geändert
+- **Menge gehört jetzt zu Produktivität.** Weichen geplante und produzierte Menge voneinander ab, ist das eine
+  Abweichung bei **Produktivität** statt bei Qualität. Im Huddle stehen beide Mengen im Punkt Produktivität;
+  Qualität bewertet nur noch Nacharbeit und Ausschuss.
+- **Neue Reihenfolge S → P → Q → I → D** überall: Huddle-Agenda, SQIDP-Board, Monatsbilanz, TV-Modus,
+  Tagesbericht, Exporte und Monatsbericht. Produktivität (Mengen und Ausfälle) wird damit vor Qualität besprochen.
+- Bestehende Tage werden beim ersten Öffnen durch ein Konto mit Bearbeitungsrecht automatisch umgestellt:
+  Begründungen und Maßnahmen zur Mengenabweichung wandern zu Produktivität, die Board-Felder Qualität und
+  Produktivität dieser Tage werden nach der neuen Regel bewertet.
+
+### Behoben
+- **Revisionstage verschwanden aus den Diagrammen,** wenn der Tag danach noch einmal über das normale
+  Kennzahlen-Fenster gespeichert wurde (z. B. um den Bestand zu korrigieren). Der Tag bleibt jetzt Revisionstag,
+  solange keine Menge geplant oder produziert ist. Bereits betroffene Tage: im Huddle-Kalender öffnen und erneut
+  „Revision“ speichern.
+
 ## [1.9.0] – 2026-12-03
 
 ### Neu
@@ -237,7 +262,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Creepers1312/shopfloor/compare/v1.6.0...v1.7.0

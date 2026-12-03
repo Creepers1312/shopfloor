@@ -65,7 +65,8 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   `SFM` ist das Sync-Modul (`SFM.isServer()`, `SFM.api()`, `SFM.health()`); am Server startet das Board leer.
 - **Dokumente:** `state` (Board, Tageswerte `state.dailyData[iso]`, Abweichungen, `reasons`, `huddleLog`,
   `safetyLog`), `settings` (Stammdaten, Verteiler …), `users`. Gespeichert als Ganzes mit Revisionsnummer.
-- **Kategorien** `CATS`: S Sicherheit, Q Qualität, **C = Inventory (Buchstabe „I“)**, D Lieferung, P Produktivität.
+- **Kategorien** `CATS` in der Reihenfolge **S → P → Q → I → D** (überall, auch Agenda `AGENDA`, Exporte, Monatsbericht):
+  S Sicherheit, P Produktivität, Q Qualität, **C = Inventory (Buchstabe „I“)**, D Lieferung. Der Name „SQIDP“ bleibt.
 - **Tageswerte** `DAILY_FIELDS`; Ausfälle je Gruppe U/G und Art (`outageKey(g,k)`, `OUTAGE_KINDS`:
   pers, tech, orga, ruest); Summen immer über `outageTotal()` — nie das Rohfeld `ausfall`/`ausfallGeplant` lesen.
 - **Wertekatalog** `VALUE_CATALOG` + `valueOf(key, rec)`: einzige Quelle für Diagramme, Kacheln und Auswahl
@@ -73,7 +74,8 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
 - **Kennzahlen:** OEE = Verfügbarkeit × Leistung × Qualität; Verfügbarkeit: geplante Stillstände verkürzen die
   Planzeit, ungeplante mindern sie; FPY = (produziert − Ausschuss − Nacharbeit) ÷ produziert; Termintreue =
   pünktlich ÷ fällig. Zeiträume: Quoten aus Summen (`RATIO_PARTS`), nicht Mittel der Tagesquoten.
-- **Huddle/Agenda:** `FINDING_RULES` (zwingende Abweichungen aus Tageswerten), `NOTE_RULES` (geplante
+- **Huddle/Agenda:** `FINDING_RULES` (zwingende Abweichungen aus Tageswerten; **Mengenabweichung `menge` gehört zu P**,
+  Q nur Nacharbeit/Ausschuss; Altdaten stellt `migrateMengeToP()` beim Laden idempotent um), `NOTE_RULES` (geplante
   Stillstände: keine Abweichung, aber begründungspflichtig), Begründungen `state.reasons["iso|Kat|Schlüssel"]`.
   „Besprochen“ = `agendaChecked()` = Haken **und** keine fehlende Begründung; gelöschte Begründung entfernt den
   Haken; geänderte Werte setzen „besprochen“ zurück (`reopenAgenda`).
@@ -105,8 +107,9 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).
   **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. ungeplante
   Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert
-  (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. Bilanz `sumCountsEl`/`sumBarEl`, Grünquote = grün ÷
-  (grün+gelb+rot). Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
+  (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. **Dunkelgrün „über Plan“:** `dayOverPlan` (nur P: einzige
+  Ursache produziert > geplant) → Ton `plus`; `nokTone()` = plus/tol/nok, Grünquote = (grün+dunkelgrün) ÷ alle
+  (`toneGreen`/`toneRated`), Server `overPlan` in `monthlyreport.js`; über Plan hindert „in Toleranz“ nicht. Bilanz `sumCountsEl`/`sumBarEl`. Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
 - **Berechtigungen** `can()`: viewer (Nur Lesen), editor (Bearbeiten), manager (Teamleitung: + Löschen,
   Stammdaten, Benutzer ohne Admin-Konten), admin (alles). Der Server prüft dasselbe (`http.js`, `users.js`).
 - **Anwenderdoku** im Array `DOCS` (Gruppen `DOC_GROUPS`; je Thema `intro`, optional `flow`, `sections` mit

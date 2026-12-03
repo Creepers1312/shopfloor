@@ -14,9 +14,9 @@ const META_KEY = "monthly_report";
 const MAX_RECIPIENTS = 30;
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const CATS = [
-  { key: "S", letter: "S", name: "Sicherheit" }, { key: "Q", letter: "Q", name: "Qualität" },
-  { key: "C", letter: "I", name: "Inventory" }, { key: "D", letter: "D", name: "Lieferung" },
-  { key: "P", letter: "P", name: "Produktivität" }
+  { key: "S", letter: "S", name: "Sicherheit" }, { key: "P", letter: "P", name: "Produktivität" },
+  { key: "Q", letter: "Q", name: "Qualität" }, { key: "C", letter: "I", name: "Inventory" },
+  { key: "D", letter: "D", name: "Lieferung" }
 ];
 const OUTAGE_KINDS = [
   { k: "pers", label: "Personen-Ausfälle" }, { k: "tech", label: "Technische Ausfälle" },
@@ -115,7 +115,7 @@ function compute(state, settings, y, m, now = new Date()) {
   };
   const prevY = m === 0 ? y - 1 : y, prevM = m === 0 ? 11 : m - 1;
 
-  // SQIDP-Board: grüne/gelbe/rote Tage je Kategorie. Gelb = Abweichung nur aus Werten innerhalb der
+  // SQIDP-Board: grüne/dunkelgrüne/gelbe/rote Tage je Kategorie. Gelb = Abweichung nur aus Werten innerhalb der
   // Ampel-Grenzwerte (wie dayInTolerance in der Oberfläche); Grünquote = grün ÷ alle bewerteten Tage.
   const board = (state.boards || {})[`${y}-${m + 1}`] || {};
   const devList = Array.isArray(state.deviations) ? state.deviations.filter(Boolean) : [];
@@ -123,27 +123,45 @@ function compute(state, settings, y, m, now = new Date()) {
     if (cat !== "Q" && cat !== "P") return false;
     const rec = daily[iso];
     if (!rec || typeof rec !== "object" || rec.revision) return false;
-    const okSrc = cat === "Q" ? (k) => k === "scrap" : (k) => /^out-/.test(k);
+    const okSrc = cat === "Q" ? (k) => k === "scrap" : (k) => /^out-/.test(k) || k === "menge";
     const autoKey = (d) => { const mm = /^auto:(.+)$/.exec(String(d.src || "")); return mm ? mm[1] : null; };
     if (devList.some((d) => d.cat === cat && (d.created || d.due) === iso && !(autoKey(d) && okSrc(autoKey(d))))) return false;
     if (cat === "Q") {
-      const plan = num(rec.geplant), prod = num(rec.produziert), rework = num(rec.nacharbeit), sc = num(rec.ausschuss);
-      if (plan != null && prod != null && Math.abs(prod - plan) > 0.004) return false;   // MENGE_TOLERANZ
+      const prod = num(rec.produziert), rework = num(rec.nacharbeit), sc = num(rec.ausschuss);
       if (rework != null && rework > 0) return false;
       return sc != null && sc > 0 && prod > 0 && sc * 100 / prod <= limits.scrapPct;
     }
+    // Mengenabweichung gehört zu Produktivität: unter Plan macht den Tag rot
+    const plan = num(rec.geplant), prod = num(rec.produziert);
+    if (plan != null && prod != null && plan - prod > 0.004) return false;   // unter Plan (MENGE_TOLERANZ); über Plan hindert nicht
     const h = outageTotal(rec, "U");
     return h != null && h > 0 && h <= limits.outageHours;
   };
+  // Dunkelgrün = Produktivität nur wegen „mehr produziert als geplant“ abweichend (wie dayOverPlan in der
+  // Oberfläche); bleibt begründungspflichtig, zählt in der Grünquote aber wie grün.
+  const overPlan = (cat, iso) => {
+    if (cat !== "P") return false;
+    const rec = daily[iso];
+    if (!rec || typeof rec !== "object" || rec.revision) return false;
+    const plan = num(rec.geplant), prod = num(rec.produziert);
+    if (plan == null || prod == null || prod - plan <= 0.004) return false;   // MENGE_TOLERANZ
+    const h = outageTotal(rec, "U");
+    if (h != null && h > 0) return false;
+    return !devList.some((d) => d.cat === "P" && (d.created || d.due) === iso && String(d.src || "") !== "auto:menge");
+  };
   const sqidp = CATS.map((c) => {
     const col = board[c.key] || {};
-    let ok = 0, tol = 0, nok = 0;
+    let ok = 0, plus = 0, tol = 0, nok = 0;
     for (let d = 1; d <= n; d++) {
       if (col[d] === "ok") ok++;
-      else if (col[d] === "nok") { if (inTolerance(c.key, isos[d - 1])) tol++; else nok++; }
+      else if (col[d] === "nok") {
+        if (overPlan(c.key, isos[d - 1])) plus++;
+        else if (inTolerance(c.key, isos[d - 1])) tol++;
+        else nok++;
+      }
     }
-    const rated = ok + tol + nok;
-    return { key: c.key, letter: c.letter, name: c.name, ok, tol, nok, rate: rated ? Math.round(ok * 100 / rated) : null };
+    const rated = ok + plus + tol + nok;
+    return { key: c.key, letter: c.letter, name: c.name, ok, plus, tol, nok, rate: rated ? Math.round((ok + plus) * 100 / rated) : null };
   });
 
   // Produktion und Ausfälle
@@ -215,7 +233,7 @@ const dfmt = (iso) => { const p = String(iso || "").split("-"); return p.length 
 function render(r, { lineName, url } = {}) {
   const e = templates.esc, F = templates.FONT, C = templates.C;
   const st = (v, target) => v == null ? "none" : v >= target ? "ok" : v >= target - 3 ? "warn" : "bad";
-  const col = { ok: "#15803d", warn: "#b45309", bad: "#b91c1c", none: C.muted };
+  const col = { ok: "#15803d", plus: "#14532d", warn: "#b45309", bad: "#b91c1c", none: C.muted };
   const bg = { ok: "#f0fdf4", warn: "#fffbeb", bad: "#fef2f2", none: "#f9fafb" };
   const delta = (cur, prev) => cur == null || prev == null ? "" : `${cur - prev >= 0 ? "▲" : "▼"} ${nf(Math.abs(cur - prev), 1)} Pp. ggü. ${r.prevName}`;
   const tile = (label, v, target, prev) => {
@@ -240,12 +258,13 @@ function render(r, { lineName, url } = {}) {
   const outCol = o.unplannedAvg == null || o.unplannedAvg <= 0 ? null : o.unplannedAvg > r.limits.outageHours ? col.bad : col.warn;
 
   const sqidpTable = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${C.line};border-radius:8px;">
-    <tr>${["Kategorie", "grün", "gelb", "rot", "Grünquote"].map((t, i) => `<td ${i ? 'align="right"' : ""} style="padding:8px 12px;font:600 12px/1.3 ${F};color:${C.muted};background:#f9fafb;">${t}</td>`).join("")}</tr>
+    <tr>${["Kategorie", "grün", "über Plan", "gelb", "rot", "Grünquote"].map((t, i) => `<td ${i ? 'align="right"' : ""} style="padding:8px 12px;font:600 12px/1.3 ${F};color:${C.muted};background:#f9fafb;">${t}</td>`).join("")}</tr>
     ${r.sqidp.map((c) => {
       const s2 = c.rate == null ? "none" : c.rate >= 80 ? "ok" : c.rate >= 60 ? "warn" : "bad";
       return `<tr>
         <td style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${C.ink};"><b>${c.letter}</b> · ${e(c.name)}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.ok};">${c.ok}</td>
+        <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.plus};">${c.key === "P" ? c.plus : "–"}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.warn};">${c.key === "Q" || c.key === "P" ? c.tol : "–"}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.bad};">${c.nok}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:700 13px/1.4 ${F};color:${col[s2]};">${c.rate == null ? "–" : c.rate + " %"}</td></tr>`;
