@@ -9,6 +9,24 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.11.0] – 2026-12-03
+
+### Neu
+- **Mengen-Toleranz:** In den Stammdaten (Karte „Grenzwerte (Ampel)“) lässt sich einstellen, wie viel Prozent die
+  produzierte Menge unter der geplanten liegen darf. Innerhalb der Toleranz ist der Tag in der Produktivität gelb
+  („in Toleranz“), darunter rot; nach Plan grün, mehr als geplant dunkelgrün. Gilt für Board, TV-Modus, Bilanz und
+  Monatsbericht. Standard 2 % (0 % = wie bisher, jede Unterschreitung rot).
+
+### Behoben
+- **SQIDP-Board:** Dunkelgrüne („über Plan“) und gelbe („in Toleranz“) Felder an Samstagen und Sonntagen wurden
+  dunkelgrau statt in ihrer Farbe angezeigt.
+- **Revisionstage in den Kennzahl-Karten** (First Pass Yield, Termintreue): Mehrere Revisionstage hintereinander
+  erscheinen jetzt als ein durchgehender grauer Balken mit einer Beschriftung statt als viele schmale Streifen mit
+  je einem „R“. Tage ohne Wert füllen die Lücke zwischen den Nachbarpunkten. Die Beschriftung lautet immer
+  „Revision“ – waagerecht bei breiten, hochkant bei schmalen Balken.
+- **Diagramm-Popups** (Werte beim Darüberfahren) wurden am Rand kleiner Diagramme abgeschnitten. Sie richten sich
+  jetzt am Bildschirm aus und bleiben immer ganz sichtbar.
+
 ## [1.10.0] – 2026-12-03
 
 ### Neu
@@ -262,7 +280,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...v1.8.0

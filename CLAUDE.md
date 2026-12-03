@@ -103,10 +103,10 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   Revisionstage: `revisionMark(iso)` (done/plan) → `revisionBands`/`revisionBandsSvg` (grauer Balken hinter den Linien,
   in `sparkline` zwischen den Nachbarpunkten, wenn der Tag keinen Wert hat), Legende „Revision“, Tooltip-Zeile.
 - **Ampel-Grenzwerte** `settings.limits` (`scrapPct` = Ausschuss % der produzierten Menge, `outageHours` = ungeplante
-  Ausfälle je Tag): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
+  Ausfälle je Tag, `mengePct` = Mengen-Toleranz % unter Plan, Standard 2, `mengeInTolerance`): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).
-  **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. ungeplante
-  Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert
+  **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. Menge unter Plan ≤ `mengePct`
+  und/oder ungeplante Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert
   (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. **Dunkelgrün „über Plan“:** `dayOverPlan` (nur P: einzige
   Ursache produziert > geplant) → Ton `plus`; `nokTone()` = plus/tol/nok, Grünquote = (grün+dunkelgrün) ÷ alle
   (`toneGreen`/`toneRated`), Server `overPlan` in `monthlyreport.js`; über Plan hindert „in Toleranz“ nicht. Bilanz `sumCountsEl`/`sumBarEl`. Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
