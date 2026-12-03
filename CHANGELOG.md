@@ -9,6 +9,10 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Behoben
+- **SQIDP-Board:** Dunkelgrüne („über Plan“) und gelbe („in Toleranz“) Felder an Samstagen und Sonntagen wurden
+  dunkelgrau statt in ihrer Farbe angezeigt.
+
 ## [1.10.0] – 2026-12-03
 
 ### Neu
