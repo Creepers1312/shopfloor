@@ -98,9 +98,15 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   (`dwRenderChart` + ResizeObserver, Container-Abfragen). Multigraph: max. 5 Werte, max. 2 Einheiten (Achsen). Achse je Widget `scale` (`auto` | `fixed` = 0–100 % bzw. ab 0 | `custom` mit
   `ranges` = `[[min|null, max|null], …]` je Achse, `dwCleanScale`)
   für Diagramme und KPI-Karten fpy/otd (`sparkline(…, fixed)`, `multiFieldChartSvg` mit `group.scale`).
+  Revisionstage: `revisionMark(iso)` (done/plan) → `revisionBands`/`revisionBandsSvg` (grauer Balken hinter den Linien,
+  in `sparkline` zwischen den Nachbarpunkten, wenn der Tag keinen Wert hat), Legende „Revision“, Tooltip-Zeile.
 - **Ampel-Grenzwerte** `settings.limits` (`scrapPct` = Ausschuss % der produzierten Menge, `outageHours` = ungeplante
   Ausfälle je Tag): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).
+  **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. ungeplante
+  Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert
+  (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. Bilanz `sumCountsEl`/`sumBarEl`, Grünquote = grün ÷
+  (grün+gelb+rot). Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
 - **Berechtigungen** `can()`: viewer (Nur Lesen), editor (Bearbeiten), manager (Teamleitung: + Löschen,
   Stammdaten, Benutzer ohne Admin-Konten), admin (alles). Der Server prüft dasselbe (`http.js`, `users.js`).
 - **Anwenderdoku** im Array `DOCS` (Gruppen `DOC_GROUPS`; je Thema `intro`, optional `flow`, `sections` mit
