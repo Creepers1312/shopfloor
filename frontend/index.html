@@ -8929,7 +8929,11 @@ window.SFM = (function () {
     });
     rec.personalausfall = outageHasSubs(rec, "U") ? rec.ausfallU_pers : dailyLegacy.personalausfall;
     rec.grund = $("#dfGrund").value.trim() || null;
-    reopenAgenda(editingDailyIso, changedCats(state.dailyData[editingDailyIso], rec));
+    // Revisionstag bleibt Revisionstag, solange nicht produziert wird (sonst verschwände er beim
+    // erneuten Speichern aus Diagrammen, Kalender und Toleranzregel)
+    var prevRec = state.dailyData[editingDailyIso];
+    if (prevRec && prevRec.revision && !(rec.geplant > 0) && !(rec.produziert > 0)) rec.revision = true;
+    reopenAgenda(editingDailyIso, changedCats(prevRec, rec));
     state.dailyData[editingDailyIso] = rec;
     planApplyReasons(editingDailyIso, rec);
     syncAgendaStatusAll(editingDailyIso);

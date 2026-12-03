@@ -9,6 +9,12 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Behoben
+- **Revisionstage verschwanden aus den Diagrammen,** wenn der Tag danach noch einmal über das normale
+  Kennzahlen-Fenster gespeichert wurde (z. B. um den Bestand zu korrigieren). Der Tag bleibt jetzt Revisionstag,
+  solange keine Menge geplant oder produziert ist. Bereits betroffene Tage: im Huddle-Kalender öffnen und erneut
+  „Revision“ speichern.
+
 ## [1.9.0] – 2026-12-03
 
 ### Neu
