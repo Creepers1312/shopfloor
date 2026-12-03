@@ -98,7 +98,7 @@ function compute(state, settings, y, m, now = new Date()) {
   state = state || {}; settings = settings || {};
   const shift = num(settings.shiftHours) || 24;
   const targets = Object.assign({ oee: 85, fpy: 96, otd: 95 }, settings.targets || {});
-  const limits = Object.assign({ scrapPct: 2, outageHours: 1.5 }, settings.limits || {});
+  const limits = Object.assign({ scrapPct: 2, outageHours: 1.5, mengePct: 0 }, settings.limits || {});
   const daily = state.dailyData || {};
   const n = daysIn(y, m);
   const isos = Array.from({ length: n }, (_, i) => isoOf(y, m, i + 1));
@@ -131,11 +131,14 @@ function compute(state, settings, y, m, now = new Date()) {
       if (rework != null && rework > 0) return false;
       return sc != null && sc > 0 && prod > 0 && sc * 100 / prod <= limits.scrapPct;
     }
-    // Mengenabweichung gehört zu Produktivität: unter Plan macht den Tag rot
+    // Mengenabweichung gehört zu Produktivität: unter Plan bis zur Mengen-Toleranz gelb, darüber rot
+    // (wie mengeInTolerance in der Oberfläche); über Plan hindert nicht
     const plan = num(rec.geplant), prod = num(rec.produziert);
-    if (plan != null && prod != null && plan - prod > 0.004) return false;   // unter Plan (MENGE_TOLERANZ); über Plan hindert nicht
+    const under = plan != null && prod != null && plan - prod > 0.004;   // MENGE_TOLERANZ
+    if (under && !(plan > 0 && (plan - prod) * 100 / plan <= (Number(limits.mengePct) || 0) + 1e-9)) return false;
     const h = outageTotal(rec, "U");
-    return h != null && h > 0 && h <= limits.outageHours;
+    if (h != null && h > limits.outageHours) return false;
+    return under || (h != null && h > 0);
   };
   // Dunkelgrün = Produktivität nur wegen „mehr produziert als geplant“ abweichend (wie dayOverPlan in der
   // Oberfläche); bleibt begründungspflichtig, zählt in der Grünquote aber wie grün.

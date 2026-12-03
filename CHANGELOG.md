@@ -9,6 +9,12 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **Mengen-Toleranz:** In den Stammdaten (Karte „Grenzwerte (Ampel)“) lässt sich einstellen, wie viel Prozent die
+  produzierte Menge unter der geplanten liegen darf. Innerhalb der Toleranz ist der Tag in der Produktivität gelb
+  („in Toleranz“), darunter rot; nach Plan grün, mehr als geplant dunkelgrün. Gilt für Board, TV-Modus, Bilanz und
+  Monatsbericht. Standard 0 % — ohne Einstellung bleibt alles wie bisher.
+
 ### Behoben
 - **SQIDP-Board:** Dunkelgrüne („über Plan“) und gelbe („in Toleranz“) Felder an Samstagen und Sonntagen wurden
   dunkelgrau statt in ihrer Farbe angezeigt.

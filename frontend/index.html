@@ -2377,7 +2377,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
           <div class="targets-grid">
             <div><label class="mini-label" for="setScrapPct">Ausschuss-Toleranz % der produzierten Menge</label><input id="setScrapPct" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
             <div><label class="mini-label" for="setOutageH">Ungeplante Ausfälle h je Tag</label><input id="setOutageH" type="number" min="0" max="24" step="0.1" inputmode="decimal"></div>
+            <div><label class="mini-label" for="setMengePct">Mengen-Toleranz % unter Plan</label><input id="setMengePct" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
           </div>
+          <div class="set-desc">Mengen-Toleranz: Liegt die produzierte Menge höchstens so viele Prozent unter der geplanten, ist der Tag in der Produktivität gelb statt rot (0 = jede Unterschreitung ist rot). Mehr als geplant ist dunkelgrün.</div>
         </div>
         <div class="card set-card">
           <div class="set-card-title">Arbeitssicherheit</div>
@@ -3934,7 +3936,7 @@ window.SFM = (function () {
     inventoryLimit: 2000, // t — Vorgabe für den täglichen Inventory-Grenzwert
     shiftHours: 24,
     // Ampel-Grenzwerte: bis zur Grenze gelb, darüber rot (0 = grün/neutral)
-    limits: { scrapPct: 2, outageHours: 1.5 },
+    limits: { scrapPct: 2, outageHours: 1.5, mengePct: 0 },
     targets: DEFAULT_TARGETS,
     safety: { lastAccident: "", countSince: "", accidents: [] },
     mail: {
@@ -3984,7 +3986,7 @@ window.SFM = (function () {
       limits: (function (l) {
         l = l && typeof l === "object" ? l : {};
         var num = function (v, max, dflt) { v = Number(v); return isFinite(v) && v >= 0 && v <= max ? Math.round(v * 100) / 100 : dflt; };
-        return { scrapPct: num(l.scrapPct, 100, DEFAULT_SETTINGS.limits.scrapPct), outageHours: num(l.outageHours, 24, DEFAULT_SETTINGS.limits.outageHours) };
+        return { scrapPct: num(l.scrapPct, 100, DEFAULT_SETTINGS.limits.scrapPct), outageHours: num(l.outageHours, 24, DEFAULT_SETTINGS.limits.outageHours), mengePct: num(l.mengePct, 100, DEFAULT_SETTINGS.limits.mengePct) };
       })(s.limits),
       targets: {
         oee: clampNum(t.oee, 1, 100, DEFAULT_SETTINGS.targets.oee),
@@ -5417,7 +5419,8 @@ window.SFM = (function () {
   /* SQIDP-Board „gelb = in Toleranz“: Eine Abweichung bei Qualität oder Produktivität, die nur aus Werten
      innerhalb der Ampel-Grenzwerte besteht (Ausschuss bis zur Toleranz bzw. ungeplante Ausfälle bis zum
      Grenzwert). Sie bleibt eine Abweichung (begründungspflichtig), wird aber gelb gezeigt und eigens gezählt.
-     Mengenabweichung (Produktivität), Nacharbeit oder von Hand erfasste Abweichungen machen den Tag weiter rot.
+     Produktivität: weniger als geplant, aber höchstens die Mengen-Toleranz (% unter Plan) darunter, ist ebenfalls gelb
+     (mengeInTolerance); darüber hinaus unter Plan, Nacharbeit oder von Hand erfasste Abweichungen machen den Tag weiter rot.
      Wird nicht gespeichert, sondern aus Tageswerten und Grenzwerten berechnet. */
   function dayInTolerance(catKey, iso) {
     if (catKey !== "Q" && catKey !== "P") return false;
@@ -5434,10 +5437,18 @@ window.SFM = (function () {
       if (reworkDeviates(numOrNull(rec.nacharbeit))) return false;
       return scrapState(numOrNull(rec.ausschuss), prod) === "warn";
     }
-    // Weniger als geplant macht den Tag rot; mehr als geplant verhindert „in Toleranz“ nicht
+    // Weniger als geplant: bis zur Mengen-Toleranz gelb, darüber rot; mehr als geplant verhindert „in Toleranz“ nicht
     var planP = numOrNull(rec.geplant), prodP = numOrNull(rec.produziert);
-    if (mengeDeviates(planP, prodP) && prodP < planP) return false;
-    return outageState(valueOf("ausfall", rec), 1) === "warn";
+    var under = mengeDeviates(planP, prodP) && prodP < planP;
+    if (under && !mengeInTolerance(planP, prodP)) return false;
+    var oSt = outageState(valueOf("ausfall", rec), 1);
+    if (oSt === "crit") return false;
+    return under || oSt === "warn";
+  }
+  // Produzierte Menge unter Plan, aber höchstens settings.limits.mengePct Prozent darunter
+  function mengeInTolerance(plan, prod) {
+    if (plan == null || prod == null || !(plan > 0) || prod >= plan) return false;
+    return (plan - prod) * 100 / plan <= (settings.limits.mengePct || 0) + 1e-9;
   }
   /* SQIDP-Board „dunkelgrün = über Plan“: Produktivität weicht nur ab, weil mehr produziert als geplant wurde
      (keine ungeplanten Ausfälle, keine anderen Abweichungen). Bleibt begründungspflichtig, wird aber dunkelgrün
@@ -6984,7 +6995,14 @@ window.SFM = (function () {
     if (st === "plus") body.appendChild(el("p", "cd-tol plus", "Mehr produziert als geplant — weiterhin eine Abweichung mit Begründung, aber dunkelgrün und in der Grünquote als grün gezählt."));
     if (st === "tol") body.appendChild(el("p", "cd-tol", catKey === "Q"
       ? "Ausschuss innerhalb der Toleranz von " + fmtNum(settings.limits.scrapPct, 1) + " % der produzierten Menge — weiterhin eine Abweichung mit Begründung, aber gelb gezählt."
-      : "Ungeplante Ausfälle innerhalb des Grenzwerts von " + fmtNum(settings.limits.outageHours, 1) + " h je Tag — weiterhin eine Abweichung mit Begründung, aber gelb gezählt."));
+      : (function () {
+        var rP = dailyRecord(iso) || {}, pl = numOrNull(rP.geplant), pr = numOrNull(rP.produziert);
+        var parts = [];
+        if (mengeInTolerance(pl, pr)) parts.push("Menge " + fmtNum((pl - pr) * 100 / pl, 1) + " % unter Plan (Toleranz " + fmtNum(settings.limits.mengePct, 1) + " %)");
+        if (outageDeviates(valueOf("ausfall", rP))) parts.push("ungeplante Ausfälle innerhalb des Grenzwerts von " + fmtNum(settings.limits.outageHours, 1) + " h je Tag");
+        var t = parts.join(", ");
+        return t.charAt(0).toUpperCase() + t.slice(1) + " — weiterhin eine Abweichung mit Begründung, aber gelb gezählt.";
+      })()));
     // Abweichungen des Tages (aus den Tageswerten erkannt und von Hand erfasst) mit Begründung,
     // dazu geplante Stillstände — wie im Huddle besprochen
     var mdl = agendaModel(catKey, iso);
@@ -10844,6 +10862,7 @@ window.SFM = (function () {
     $("#setInvLimit").value = settings.inventoryLimit;
     $("#setScrapPct").value = settings.limits.scrapPct;
     $("#setOutageH").value = settings.limits.outageHours;
+    $("#setMengePct").value = settings.limits.mengePct;
     // Arbeitssicherheit — Zukunft im Datumsfeld sperren
     var maxIso = isoOf(new Date(Y, M, TODAY_D));
     $("#setAccident").max = maxIso; $("#setSafeStart").max = maxIso;
@@ -10942,6 +10961,8 @@ window.SFM = (function () {
     var scIn = Number($("#setScrapPct").value), ouIn = Number($("#setOutageH").value);
     if ($("#setScrapPct").value !== "" && isFinite(scIn) && scIn >= 0 && scIn <= 100) settings.limits.scrapPct = Math.round(scIn * 100) / 100;
     if ($("#setOutageH").value !== "" && isFinite(ouIn) && ouIn >= 0 && ouIn <= 24) settings.limits.outageHours = Math.round(ouIn * 100) / 100;
+    var mpIn = Number($("#setMengePct").value);
+    if ($("#setMengePct").value !== "" && isFinite(mpIn) && mpIn >= 0 && mpIn <= 100) settings.limits.mengePct = Math.round(mpIn * 100) / 100;
     var accIn = $("#setAccident").value, startIn = $("#setSafeStart").value;
     var dropped = (accIn && !pastDateStr(accIn)) || (startIn && !pastDateStr(startIn));
     settings.safety.lastAccident = pastDateStr(accIn);
@@ -11301,7 +11322,7 @@ window.SFM = (function () {
         { h: "Lesen", img: "sqidp-board", cap: "SQIDP-Board mit Monatsbilanz", list: [
           "<b>Grün ✓</b> — Punkt im Huddle ohne Abweichung besprochen.",
           "<b>Dunkelgrün ✓</b> — mehr produziert als geplant (nur Produktivität, sonst keine Abweichung dort). Bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün.",
-          "<b>Gelb !</b> — Abweichung in Toleranz (nur Qualität und Produktivität): Ausschuss höchstens bis zur Toleranz bzw. ungeplante Ausfälle höchstens bis zum Grenzwert aus den Stammdaten, sonst nichts. Bleibt eine Abweichung mit Begründung.",
+          "<b>Gelb !</b> — Abweichung in Toleranz (nur Qualität und Produktivität): Ausschuss höchstens bis zur Toleranz, produzierte Menge höchstens bis zur Mengen-Toleranz unter Plan bzw. ungeplante Ausfälle höchstens bis zum Grenzwert aus den Stammdaten, sonst nichts. Bleibt eine Abweichung mit Begründung.",
           "<b>Rot !</b> — mindestens eine Abweichung an diesem Tag (über dem Grenzwert, Menge ungleich Plan bei Produktivität, Nacharbeit oder von Hand erfasst).",
           "<b>Hell</b> — noch offen bzw. Tag liegt in der Zukunft.",
           "Oben die Monatsbilanz je Kategorie: grün, dunkelgrün (über Plan, nur Produktivität), gelb und rot gezählt. Die Grünquote ist der Anteil grüner und dunkelgrüner Tage an allen bewerteten Tagen — gelbe Tage zählen also nicht als grün. Dieselbe Zählung zeigt die Monatsbilanz im Dashboard, im TV-Modus und im Monatsbericht."
@@ -11416,6 +11437,7 @@ window.SFM = (function () {
           "<b>Geplante Produktionszeit</b> — Schichtlänge pro Tag in Stunden, Grundlage der Verfügbarkeit.",
           "<b>Kennzahlen-Ziele</b> — OEE, First Pass Yield, Termintreue (färben Dashboard, TV-Modus und Bericht) und der Inventory-Grenzwert als Vorgabe für die tägliche Erfassung.",
           "<b>Grenzwerte (Ampel)</b> — Ausschuss-Toleranz in % der produzierten Menge (Standard 2 %) und ungeplante Ausfälle in Stunden je Tag (Standard 1,5 h). 0 ist in Ordnung, bis zum Grenzwert wird gelb markiert, darüber rot — im Dashboard, im Tagesbericht, im Kennzahlen-Fenster des Huddles und im TV-Modus. Über einen Zeitraum zählt der Ausschuss-Anteil an der Gesamtmenge bzw. der Durchschnitt der ungeplanten Ausfälle je erfasstem Tag.",
+          "<b>Mengen-Toleranz</b> — wie viel Prozent die produzierte Menge unter der geplanten liegen darf, damit der Tag in der Produktivität gelb statt rot ist (Standard 0 % = jede Unterschreitung rot). Beispiel: Plan 100 t, Toleranz 5 % → ab 95 t gelb, darunter rot; genau nach Plan grün, mehr als geplant dunkelgrün. Gelb und dunkelgrün bleiben Abweichungen mit Begründung.",
           "<b>Arbeitssicherheit</b> — Datum des letzten meldepflichtigen Unfalls bzw. Zählbeginn für „Tage unfallfrei“."
         ] }
       ],
