@@ -32,7 +32,7 @@
     <nav class="tabs" role="tablist" aria-label="Bereiche">
       <button class="tab" role="tab" data-view="dashboard" aria-selected="true" aria-label="Dashboard"><svg class="ico" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="tab-label">Dashboard</span></button>
       <button class="tab" role="tab" data-view="board" aria-selected="false" aria-label="SQIDP-Board"><svg class="ico" aria-hidden="true"><use href="#i-board"/></svg><span class="tab-label">SQIDP-Board</span></button>
-      <button class="tab" role="tab" data-view="actions" aria-selected="false" aria-label="Abweichungen und Maßnahmen"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="tab-label">Maßnahmen</span><span class="tab-badge" id="actionsBadge" hidden></span></button>
+      <button class="tab" role="tab" data-view="actions" aria-selected="false" aria-label="Maßnahmen"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="tab-label">Maßnahmen</span><span class="tab-badge" id="actionsBadge" hidden></span></button>
       <button class="tab" role="tab" data-view="tracking" aria-selected="false" aria-label="Abweichungs-Tracking"><svg class="ico" aria-hidden="true"><use href="#i-track"/></svg><span class="tab-label">Abweichungs-Tracking</span></button>
       <button class="tab" role="tab" data-view="huddle" aria-selected="false" aria-label="Daily Huddle"><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg><span class="tab-label">Daily Huddle</span></button>
       <button class="tab" role="tab" data-view="report" aria-selected="false" aria-label="Tagesbericht"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg><span class="tab-label">Tagesbericht</span></button>
@@ -1540,7 +1540,7 @@ kbd {
 .tv-spark svg text { font-size: 15px; }
 .tv-card-sub.warn { color: var(--warn-text); font-weight: 600; }
 .tv-kpi-explain { font-size: .95em; color: var(--muted); margin-top: .6em; line-height: 1.4; }
-/* Seite „Abweichungen & Maßnahmen“ */
+/* Seite „Maßnahmen“ (PDCA) */
 .tv-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tv-list-card { overflow: hidden; }
 .tv-row { display: flex; align-items: center; gap: .9em; padding: .7em 0; border-bottom: 1px solid var(--line-soft); }
@@ -2106,12 +2106,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
   <div class="view-head">
     <div>
       <div class="eyebrow">Strukturierte Problemlösung · PDCA</div>
-      <h1>Abweichungen &amp; Maßnahmen</h1>
-      <p>Jede Abweichung durchläuft den PDCA-Zyklus. Die 5-Why-Analyse in der Detailansicht führt zur Ursache statt zum Symptom.</p>
+      <h1>Maßnahmen</h1>
+      <p>Maßnahmen entstehen aus Abweichungen und durchlaufen den PDCA-Zyklus. Die 5-Why-Analyse in der Detailansicht führt zur Ursache statt zum Symptom.</p>
     </div>
     <div class="head-actions">
-      <button class="btn" id="csvBtn" title="Alle Abweichungen als CSV für Excel exportieren">CSV-Export</button>
-      <button class="btn primary" id="newDevBtn">+ Neue Abweichung</button>
+      <button class="btn" id="csvBtn" title="Alle Maßnahmen als CSV für Excel exportieren">CSV-Export</button>
+      <button class="btn primary" id="newDevBtn">+ Neue Maßnahme</button>
     </div>
   </div>
   <div class="filter-row">
@@ -2707,7 +2707,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
       <div class="report-status" id="reportStatus"></div>
     </div>
     <div class="card">
-      <div class="settings-title">Offene Abweichungen</div>
+      <div class="settings-title">Offene Maßnahmen</div>
       <div class="report-devs" id="reportDevs"></div>
       <div class="report-summary" id="reportSummary"></div>
     </div>
@@ -2924,13 +2924,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 <dialog id="devDialog">
   <form method="dialog" id="devForm">
     <div class="dlg-head">
-      <h2 id="dlgTitle">Neue Abweichung</h2>
+      <h2 id="dlgTitle">Neue Maßnahme</h2>
       <button type="button" class="btn ghost sm" id="dlgClose" aria-label="Schließen">✕</button>
     </div>
     <div class="dlg-body">
       <div class="field">
-        <label for="fTitle">Titel der Abweichung</label>
-        <input id="fTitle" required placeholder="z. B. Stillstand Presse 3 — Hydraulikleck">
+        <label for="fTitle">Titel</label>
+        <input id="fTitle" required placeholder="z. B. Hydraulikleck Presse 3 beheben">
       </div>
       <div class="field-row">
         <div class="field">
@@ -7270,6 +7270,7 @@ window.SFM = (function () {
   // "Heutige Themen aus Abweichungen" erscheint (siehe renderAgenda). Beim Anlegen aus dem
   // Huddle heraus der ausgewählte Huddle-Tag, sonst das tatsächliche heutige Datum.
   var pendingDevCreated = null;
+  var devDlgKind = "mn";
   var pendingDevSrc = null; // z. B. "auto:otd" — Maßnahme zu einer aus Kennzahlen erkannten Abweichung
   function buildWhys(values) {
     var list = $("#whyList");
@@ -7309,7 +7310,11 @@ window.SFM = (function () {
     pendingDevCreated = dev ? null : ((presets && presets.created) || TODAY_ISO);
     pendingDevSrc = dev ? null : ((presets && presets.src) || null);
     var editable = can("edit");
-    $("#dlgTitle").textContent = dev ? (editable ? "Abweichung bearbeiten" : "Abweichung — nur Lesen") : "Neue Abweichung";
+    // Jeder Eintrag ist eine Maßnahme (PDCA) zu einer Abweichung; von Board, Tracking oder Huddle aus
+    // („Abweichung erfassen“) heißt das Fenster passend dazu „Abweichung erfassen“.
+    devDlgKind = !dev && presets && presets.kind === "abw" ? "abw" : "mn";
+    $("#dlgTitle").textContent = dev ? (editable ? "Maßnahme bearbeiten" : "Maßnahme — nur Lesen")
+      : devDlgKind === "abw" ? "Abweichung erfassen" : "Neue Maßnahme";
     $("#fTitle").value = dev ? dev.title : ((presets && presets.title) || "");
     $("#fCat").value = dev ? dev.cat : (presets && presets.cat) || "Q";
     fillSubSelect($("#fCat").value, dev ? devSub(dev)
@@ -7355,7 +7360,7 @@ window.SFM = (function () {
     }
     syncList.forEach(function (x) { syncAgendaStatus(x[0], x[1]); });
     save(); dlg.close(); renderAll();
-    toast(wasEdit ? "Änderungen gespeichert" : "Abweichung angelegt");
+    toast(wasEdit ? "Änderungen gespeichert" : devDlgKind === "abw" ? "Abweichung erfasst" : "Maßnahme angelegt");
   });
   $("#dlgDelete").addEventListener("click", function () {
     var idx = -1;
@@ -7366,7 +7371,7 @@ window.SFM = (function () {
     var removed = state.deviations.splice(idx, 1)[0];
     syncAgendaStatus(removed.cat, removed.created || removed.due);
     save(); dlg.close(); renderAll();
-    toast("Abweichung gelöscht", "Rückgängig", function () {
+    toast("Maßnahme gelöscht", "Rückgängig", function () {
       state.deviations.splice(Math.min(idx, state.deviations.length), 0, removed);
       syncAgendaStatus(removed.cat, removed.created || removed.due);
       save(); renderAll();
@@ -7376,7 +7381,7 @@ window.SFM = (function () {
   $("#dlgCancel").addEventListener("click", function () { dlg.close(); });
   $("#dlgClose").addEventListener("click", function () { dlg.close(); });
   $("#newDevBtn").addEventListener("click", function () { openDialog(null); });
-  $("#newDevFromBoard").addEventListener("click", function () { openDialog(null); });
+  $("#newDevFromBoard").addEventListener("click", function () { openDialog(null, { kind: "abw" }); });
 
   /* ---------- Abweichungs-Tracking ---------- */
   // Sammelt alle Abweichungen eines Zeitraums aus drei Quellen:
@@ -7715,7 +7720,7 @@ window.SFM = (function () {
   $("#trkAllOn").addEventListener("click", function () { trkCatOff = {}; trkSubOff = {}; trkSrc = ""; trkQuery = ""; $("#trkSearch").value = ""; renderTracking(); });
   $("#trkSearch").addEventListener("input", function () { trkQuery = this.value; renderTracking(); });
   $("#trkCsvBtn").addEventListener("click", exportTrackingCsv);
-  $("#trkNewDev").addEventListener("click", function () { openDialog(null); });
+  $("#trkNewDev").addEventListener("click", function () { openDialog(null, { kind: "abw" }); });
 
   /* ---------- Huddle ---------- */
   var timerLeft = HUDDLE_SECONDS, timerId = null, timerStarted = false;
@@ -8508,7 +8513,7 @@ window.SFM = (function () {
       var add = el("button", "btn", "+ Weitere Abweichung hinzufügen");
       add.type = "button";
       add.style.alignSelf = "flex-start";
-      add.addEventListener("click", function () { agendaAddDeviation(null); });
+      add.addEventListener("click", function () { agendaAddDeviation({ kind: "abw" }); });
       right.appendChild(add);
     }
   }
@@ -10938,7 +10943,7 @@ window.SFM = (function () {
           list: [
             "<b>Dashboard</b> — Monatsbilanz, OEE, First Pass Yield, Termintreue und frei zusammenstellbare Kacheln und Diagramme.",
             "<b>SQIDP-Board</b> — der Monatskalender: je Tag und Kategorie grün (in Ordnung) oder rot (Abweichung).",
-            "<b>Maßnahmen</b> — alle Abweichungen im PDCA-Ablauf; die Zahl am Symbol zeigt die offenen, rot heißt: etwas ist überfällig.",
+            "<b>Maßnahmen</b> — alle Maßnahmen zu Abweichungen im PDCA-Ablauf; die Zahl am Symbol zeigt die offenen, rot heißt: etwas ist überfällig.",
             "<b>Abweichungs-Tracking</b> — alle Abweichungen eines Zeitraums mit Filtern und Summen.",
             "<b>Daily Huddle</b> — die tägliche Runde: Kennzahlen erfassen und die Agenda S, Q, I, D, P durchgehen.",
             "<b>Tagesbericht</b> — Zusammenfassung eines Tages zum Versenden oder als PDF.",
@@ -10951,7 +10956,7 @@ window.SFM = (function () {
           ["Nur Lesen", "Sieht alle Bereiche, ändert aber nichts — z. B. für Besucher oder Monitore. Eigene Dashboards darf jede Rolle anlegen."]
         ] }
       ],
-      tip: "Tastaturkürzel am PC: 1 Dashboard, 2 SQIDP-Board, 3 Maßnahmen, 4 Huddle, 5 Tagesbericht, 6 Einstellungen, N neue Abweichung." },
+      tip: "Tastaturkürzel am PC: 1 Dashboard, 2 SQIDP-Board, 3 Maßnahmen, 4 Huddle, 5 Tagesbericht, 6 Einstellungen, N neue Maßnahme." },
 
     { id: "anmelden", group: "Grundlagen", title: "Anmelden & eigenes Konto",
       intro: "Jede Person meldet sich mit einem eigenen Konto an. Die Rolle des Kontos bestimmt, was sie sehen und ändern darf.",
@@ -11098,7 +11103,7 @@ window.SFM = (function () {
       ],
       tip: "Lesende Konten sehen vorhandene Planungen, können sie aber nicht ändern." },
 
-    { id: "massnahmen", group: "Täglicher Ablauf", title: "Abweichungen & Maßnahmen (PDCA)",
+    { id: "massnahmen", group: "Täglicher Ablauf", title: "Maßnahmen (PDCA)",
       intro: "Abweichungen, deren Ursache abgestellt werden muss, werden als Maßnahme verfolgt. Jede durchläuft den PDCA-Zyklus — Plan, Do, Check, Act — bis sie abgeschlossen ist.",
       flow: ["Plan", "Do", "Check", "Act", "Abgeschlossen"],
       sections: [
@@ -11109,8 +11114,8 @@ window.SFM = (function () {
           "<b>Act</b> — Standard anpassen und verankern, damit es nicht wieder passiert.",
           "Darunter stehen die <b>abgeschlossenen</b> Maßnahmen; „Wieder öffnen“ holt eine zurück."
         ] },
-        { h: "Maßnahme anlegen", img: "abweichung", cap: "Abweichung bearbeiten", small: true, steps: [
-          ["Neu", "„+ Neue Abweichung“ (oder Taste N) — oder im Huddle bei einer erkannten Abweichung „Maßnahme anlegen“."],
+        { h: "Maßnahme anlegen", img: "abweichung", cap: "Maßnahme bearbeiten", small: true, steps: [
+          ["Neu", "„+ Neue Maßnahme“ (oder Taste N) — oder im Huddle bei einer erkannten Abweichung „Maßnahme anlegen“."],
           ["Angaben", "Titel, Kategorie (S, Q, I, D, P), Art, PDCA-Phase, Fällig am, Verantwortlich und Begründung / Beschreibung (Pflicht)."],
           ["5-Why-Analyse", "Aufklappen und so lange „Warum?“ fragen, bis die eigentliche Ursache statt des Symptoms gefunden ist."]
         ] },
@@ -11121,7 +11126,7 @@ window.SFM = (function () {
           ["Abschließen", "Aus „Act“ auf „Abgeschlossen“ setzen. Löschen dürfen nur Teamleitung und Administration."]
         ] }
       ],
-      tip: "Der CSV-Export öffnet alle Abweichungen direkt in Excel — praktisch für Monatsgespräche." },
+      tip: "Der CSV-Export öffnet alle Maßnahmen direkt in Excel — praktisch für Monatsgespräche." },
 
     { id: "bericht", group: "Täglicher Ablauf", title: "Tagesbericht",
       intro: "Der Tagesbericht fasst einen Tag zusammen: Kennzahlen mit Zielen, alle Tageswerte, Abweichungen mit Begründung, SQIDP-Status und offene Maßnahmen.",
@@ -11151,7 +11156,7 @@ window.SFM = (function () {
         ] },
         { h: "Knöpfe oben rechts", list: [
           "<b>Huddle starten</b> — springt in den Daily Huddle.",
-          "<b>CSV-Export</b> — alle Abweichungen für Excel.",
+          "<b>CSV-Export</b> — die Tageskennzahlen (OEE, FPY, Termintreue u. a.) für Excel.",
           "<b>Datensicherung</b> — nur im lokalen Testmodus (ohne Server) zum Sichern und Wiederherstellen."
         ] }
       ],
@@ -11694,7 +11699,7 @@ window.SFM = (function () {
     // Offene Abweichungen
     var dv = $("#reportDevs");
     dv.innerHTML = "";
-    if (!open.length) dv.appendChild(el("div", "empty-hint", "Keine offenen Abweichungen."));
+    if (!open.length) dv.appendChild(el("div", "empty-hint", "Keine offenen Maßnahmen."));
     open.slice(0, 8).forEach(function (d) {
       var row = el("div", "rd-row");
       var chip = el("span", "cat-chip", letterOf(d.cat));
@@ -11722,8 +11727,8 @@ window.SFM = (function () {
         : rsi.days + (rsi.days === 1 ? " Tag" : " Tage") + " unfallfrei.");
     }
     parts.push(open.length === 0
-      ? "Keine offenen Abweichungen."
-      : open.length + (open.length === 1 ? " Abweichung offen" : " Abweichungen offen") +
+      ? "Keine offenen Maßnahmen."
+      : open.length + (open.length === 1 ? " Maßnahme offen" : " Maßnahmen offen") +
         (overdue.length ? ", davon " + overdue.length + " überfällig." : "."));
     var next = open.filter(function (d) { return d.due && !isOverdue(d); })
       .sort(function (a, b) { return a.due < b.due ? -1 : 1; })[0];

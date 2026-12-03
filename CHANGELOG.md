@@ -18,6 +18,10 @@ als `SCRIPT_VERSION` in `deploy.sh`.
   (einmalig noch nach diesem Update).
 
 ### Geändert
+- **Begriffe „Maßnahme“ und „Abweichung“ getrennt:** Die PDCA-Seite heißt jetzt „Maßnahmen“ (Maßnahmen entstehen aus
+  Abweichungen), der Knopf „+ Neue Maßnahme“, das Fenster „Neue Maßnahme“ bzw. „Maßnahme bearbeiten“, im
+  Tagesbericht „Offene Maßnahmen“. Wo eine Abweichung von Hand erfasst wird (SQIDP-Board, Abweichungs-Tracking,
+  Huddle), heißt das Fenster „Abweichung erfassen“. Anwenderdoku angepasst.
 - Bilder der Anwenderdoku werden nur noch eine Stunde zwischengespeichert, damit neue Bilder nach Updates ankommen.
 
 ## [1.8.0] – 2026-12-03
