@@ -3936,7 +3936,7 @@ window.SFM = (function () {
     inventoryLimit: 2000, // t — Vorgabe für den täglichen Inventory-Grenzwert
     shiftHours: 24,
     // Ampel-Grenzwerte: bis zur Grenze gelb, darüber rot (0 = grün/neutral)
-    limits: { scrapPct: 2, outageHours: 1.5, mengePct: 0 },
+    limits: { scrapPct: 2, outageHours: 1.5, mengePct: 2 },
     targets: DEFAULT_TARGETS,
     safety: { lastAccident: "", countSince: "", accidents: [] },
     mail: {
@@ -11437,7 +11437,7 @@ window.SFM = (function () {
           "<b>Geplante Produktionszeit</b> — Schichtlänge pro Tag in Stunden, Grundlage der Verfügbarkeit.",
           "<b>Kennzahlen-Ziele</b> — OEE, First Pass Yield, Termintreue (färben Dashboard, TV-Modus und Bericht) und der Inventory-Grenzwert als Vorgabe für die tägliche Erfassung.",
           "<b>Grenzwerte (Ampel)</b> — Ausschuss-Toleranz in % der produzierten Menge (Standard 2 %) und ungeplante Ausfälle in Stunden je Tag (Standard 1,5 h). 0 ist in Ordnung, bis zum Grenzwert wird gelb markiert, darüber rot — im Dashboard, im Tagesbericht, im Kennzahlen-Fenster des Huddles und im TV-Modus. Über einen Zeitraum zählt der Ausschuss-Anteil an der Gesamtmenge bzw. der Durchschnitt der ungeplanten Ausfälle je erfasstem Tag.",
-          "<b>Mengen-Toleranz</b> — wie viel Prozent die produzierte Menge unter der geplanten liegen darf, damit der Tag in der Produktivität gelb statt rot ist (Standard 0 % = jede Unterschreitung rot). Beispiel: Plan 100 t, Toleranz 5 % → ab 95 t gelb, darunter rot; genau nach Plan grün, mehr als geplant dunkelgrün. Gelb und dunkelgrün bleiben Abweichungen mit Begründung.",
+          "<b>Mengen-Toleranz</b> — wie viel Prozent die produzierte Menge unter der geplanten liegen darf, damit der Tag in der Produktivität gelb statt rot ist (Standard 2 %; 0 = jede Unterschreitung rot). Beispiel: Plan 100 t, Toleranz 2 % → ab 98 t gelb, darunter rot; genau nach Plan grün, mehr als geplant dunkelgrün. Gelb und dunkelgrün bleiben Abweichungen mit Begründung.",
           "<b>Arbeitssicherheit</b> — Datum des letzten meldepflichtigen Unfalls bzw. Zählbeginn für „Tage unfallfrei“."
         ] }
       ],

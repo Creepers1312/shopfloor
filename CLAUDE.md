@@ -103,7 +103,7 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   Revisionstage: `revisionMark(iso)` (done/plan) → `revisionBands`/`revisionBandsSvg` (grauer Balken hinter den Linien,
   in `sparkline` zwischen den Nachbarpunkten, wenn der Tag keinen Wert hat), Legende „Revision“, Tooltip-Zeile.
 - **Ampel-Grenzwerte** `settings.limits` (`scrapPct` = Ausschuss % der produzierten Menge, `outageHours` = ungeplante
-  Ausfälle je Tag, `mengePct` = Mengen-Toleranz % unter Plan, Standard 0, `mengeInTolerance`): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
+  Ausfälle je Tag, `mengePct` = Mengen-Toleranz % unter Plan, Standard 2, `mengeInTolerance`): `scrapState`/`outageState` → ok/warn/crit, `tileLimit`/`applyTileLimit` für Kacheln (Zeitraum:
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).
   **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. Menge unter Plan ≤ `mengePct`
   und/oder ungeplante Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert

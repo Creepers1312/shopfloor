@@ -98,7 +98,7 @@ function compute(state, settings, y, m, now = new Date()) {
   state = state || {}; settings = settings || {};
   const shift = num(settings.shiftHours) || 24;
   const targets = Object.assign({ oee: 85, fpy: 96, otd: 95 }, settings.targets || {});
-  const limits = Object.assign({ scrapPct: 2, outageHours: 1.5, mengePct: 0 }, settings.limits || {});
+  const limits = Object.assign({ scrapPct: 2, outageHours: 1.5, mengePct: 2 }, settings.limits || {});
   const daily = state.dailyData || {};
   const n = daysIn(y, m);
   const isos = Array.from({ length: n }, (_, i) => isoOf(y, m, i + 1));
