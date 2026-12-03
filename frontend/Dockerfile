@@ -1,7 +1,7 @@
 # Stufe 1: Build-Kennung eintragen und Content-Security-Policy aus den Inline-Skripten berechnen.
 # Die Kennung (Prüfsumme von index.html) steht in <meta name="sf-build"> und in build-id.txt — offene
 # Browser-Tabs vergleichen beides und laden nach einem Update selbst neu (kein Strg+F5 mehr nötig).
-FROM node:22-alpine AS csp
+FROM node:25-alpine AS csp
 WORKDIR /build
 COPY csp-hashes.js index.html ./
 RUN ID="$(sha256sum index.html | cut -c1-16)" \
