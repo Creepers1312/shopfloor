@@ -14,7 +14,10 @@ als `SCRIPT_VERSION` in `deploy.sh`.
   dunkelgrau statt in ihrer Farbe angezeigt.
 - **Revisionstage in den Kennzahl-Karten** (First Pass Yield, Termintreue): Mehrere Revisionstage hintereinander
   erscheinen jetzt als ein durchgehender grauer Balken mit einer Beschriftung statt als viele schmale Streifen mit
-  je einem „R“. Tage ohne Wert füllen die Lücke zwischen den Nachbarpunkten.
+  je einem „R“. Tage ohne Wert füllen die Lücke zwischen den Nachbarpunkten. Die Beschriftung lautet immer
+  „Revision“ – waagerecht bei breiten, hochkant bei schmalen Balken.
+- **Diagramm-Popups** (Werte beim Darüberfahren) wurden am Rand kleiner Diagramme abgeschnitten. Sie richten sich
+  jetzt am Bildschirm aus und bleiben immer ganz sichtbar.
 
 ## [1.10.0] – 2026-12-03
 

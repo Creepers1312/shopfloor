@@ -1613,7 +1613,7 @@ kbd {
 
 /* ============ Detail-Diagramme: Fadenkreuz-Tooltip ============ */
 .chart-tooltip {
-  position: absolute; z-index: 20; pointer-events: none;
+  position: fixed; z-index: 3000; pointer-events: none;
   background: var(--ink); color: var(--surface);
   border-radius: 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.5;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
@@ -4765,9 +4765,12 @@ window.SFM = (function () {
       out += '<g class="rev-band"><rect x="' + x.toFixed(1) + '" y="' + top + '" width="' + wdt.toFixed(1) + '" height="' + (bottom - top).toFixed(1) +
         '" fill="var(--muted)" opacity="' + (b.kind === "plan" ? 0.09 : 0.2) + '"' +
         (b.kind === "plan" ? ' stroke="var(--muted)" stroke-dasharray="3 3" stroke-opacity="0.7"' : "") + '><title>' + tip + '</title></rect>';
-      if (!small && wdt >= 9) {
-        out += '<text x="' + (x + wdt / 2).toFixed(1) + '" y="' + (top + 10) + '" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted)">' +
-          (wdt >= 46 ? "Revision" : "R") + '</text>';
+      // Beschriftung „Revision“: waagerecht, wenn der Balken breit genug ist, sonst hochkant (von unten nach oben)
+      if (!small && wdt >= 46) {
+        out += '<text x="' + (x + wdt / 2).toFixed(1) + '" y="' + (top + 10) + '" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted)">Revision</text>';
+      } else if (!small && wdt >= 9 && bottom - top >= 50) {
+        var cx = (x + wdt / 2).toFixed(1), cy = (top + 4).toFixed(1);
+        out += '<text x="' + cx + '" y="' + cy + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" text-anchor="end" dominant-baseline="central" font-size="9" font-weight="700" fill="var(--muted)">Revision</text>';
       }
       out += "</g>";
     });
@@ -5756,9 +5759,10 @@ window.SFM = (function () {
     cross.style.opacity = "0"; cross.style.pointerEvents = "none";
     svgEl.appendChild(cross);
 
+    // Der Tooltip hängt nur während der Anzeige am Dokument (bzw. am offenen Fenster) und wird am Bildschirm
+    // ausgerichtet — so schneidet ihn keine Karte ab, auch nicht bei kleinen Widgets.
     var tip = el("div", "chart-tooltip");
     tip.style.opacity = "0";
-    wrap.appendChild(tip);
 
     function showAt(clientX, clientY) {
       var rect = svgEl.getBoundingClientRect();
@@ -5809,18 +5813,19 @@ window.SFM = (function () {
       }
       tip.style.opacity = "1";
 
-      var wrapRect = wrap.getBoundingClientRect();
-      var left = (clientX - wrapRect.left) + 14;
-      var top = (clientY - wrapRect.top) - 12;
+      var host = wrap.closest("dialog[open]") || document.body;
+      if (tip.parentNode !== host) host.appendChild(tip);
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
       var tw = tip.offsetWidth, th = tip.offsetHeight;
-      if (left + tw > wrapRect.width) left = (clientX - wrapRect.left) - tw - 14;
-      if (left < 0) left = 4;
-      if (top + th > wrapRect.height) top = wrapRect.height - th - 4;
-      if (top < 0) top = 4;
+      var left = clientX + 14, top = clientY - 12;
+      if (left + tw > vw - 8) left = clientX - tw - 14;
+      if (left < 8) left = 8;
+      if (top + th > vh - 8) top = vh - th - 8;
+      if (top < 8) top = 8;
       tip.style.left = left + "px";
       tip.style.top = top + "px";
     }
-    function hide() { cross.style.opacity = "0"; tip.style.opacity = "0"; }
+    function hide() { cross.style.opacity = "0"; tip.style.opacity = "0"; if (tip.parentNode) tip.parentNode.removeChild(tip); }
 
     svgEl.addEventListener("pointermove", function (e) { showAt(e.clientX, e.clientY); });
     svgEl.addEventListener("pointerleave", hide);
