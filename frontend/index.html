@@ -7818,6 +7818,18 @@ window.SFM = (function () {
     selectedHuddleIso = iso;
     renderAgenda(); renderHuddleCalendar(); renderHuddleEndInfo();
     showHuddleStage("session");
+    // Zu Beginn fragen, ob die Huddle-Zeit zu zählen beginnen soll (nur, wenn die Uhr noch nicht läuft)
+    if (!timerId && (!timerStarted || timerLeft <= 0)) {
+      openConfirm({ title: "Huddle-Timer starten?",
+        text: "Soll die Huddle-Zeit (" + fmtClock(HUDDLE_SECONDS) + " min) jetzt zu zählen beginnen? Die Uhr lässt sich jederzeit pausieren oder später starten.",
+        okLabel: "Timer starten", cancelLabel: "Ohne Timer",
+        cb: function () { startTimer(); huddleOpenFirst(iso); }, onCancel: function () { huddleOpenFirst(iso); } });
+      return;
+    }
+    huddleOpenFirst(iso);
+  }
+  // Erstes Fenster des Huddles: Kennzahlen erfassen bzw. Angebot „Revisionstag“
+  function huddleOpenFirst(iso) {
     // Vorgemerkter Revisionstag: gleich die Revisions-Erfassung anbieten
     var pl = planOf(iso);
     if (pl && pl.revision && !dailyRecord(iso) && can("edit")) {
@@ -9154,6 +9166,11 @@ window.SFM = (function () {
     confirmDlg.close();
     var cb = confirmCb; confirmCb = null; confirmCancelCb = null;
     if (cb) cb();
+  });
+  confirmDlg.addEventListener("cancel", function () {
+    confirmCb = null;
+    var cc = confirmCancelCb; confirmCancelCb = null;
+    if (cc) setTimeout(cc, 0);
   });
   $("#cfCancel").addEventListener("click", function () {
     confirmCb = null; confirmDlg.close();
@@ -10969,7 +10986,7 @@ window.SFM = (function () {
         { h: "1. Tag wählen", img: "huddle-kalender", cap: "Huddle-Kalender: grün = vollständig, orange = unvollständig",
           p: "Im Bereich „Daily Huddle“ den Tag anklicken — üblicherweise den Vortag oder heute. Grüne Tage sind vollständig besprochen, orange Tage haben noch offene Punkte, helle Tage noch keinen Eintrag. Revisionstage tragen ein kleines „R“. Zukünftige Tage sind gesperrt." },
         { h: "2. Kennzahlen erfassen", img: "huddle-kennzahlen", cap: "Schritt 1: Tages-Kennzahlen mit live berechnetem Ergebnis",
-          p: "Nach der Tagesauswahl öffnet sich das Fenster „Tages-Kennzahlen“. Oben zeigt die Schrittleiste den Fortschritt des ganzen Huddles, rechts läuft der Huddle-Timer mit. Die Werte werden in vier Reitern erfasst (siehe „Tageskennzahlen erfassen“); rechts rechnet das Board OEE, First Pass Yield, Termintreue und Verfügbarkeit sofort mit.",
+          p: "Nach der Tagesauswahl fragt das Board zuerst, ob der Huddle-Timer starten soll („Timer starten“ oder „Ohne Timer“; läuft die Uhr schon, entfällt die Frage). Danach öffnet sich das Fenster „Tages-Kennzahlen“. Oben zeigt die Schrittleiste den Fortschritt des ganzen Huddles, rechts läuft der Huddle-Timer mit. Die Werte werden in vier Reitern erfasst (siehe „Tageskennzahlen erfassen“); rechts rechnet das Board OEE, First Pass Yield, Termintreue und Verfügbarkeit sofort mit.",
           steps: [
             ["Speichern & weiter", "Speichert die Werte und geht zum ersten Agenda-Punkt (Sicherheit)."],
             ["Speichern", "Speichert und bleibt im Fenster."],

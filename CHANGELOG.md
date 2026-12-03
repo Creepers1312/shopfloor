@@ -19,6 +19,10 @@ als `SCRIPT_VERSION` in `deploy.sh`.
   zeigen Revisionstage als grauen Balken; aufeinanderfolgende Tage werden zusammengefasst, vorgemerkte künftige
   Revisionen sind gestrichelt. Legende „Revision“ und Hinweis im Tooltip.
 
+### Geändert
+- **Huddle-Timer:** Beim Beginn eines Huddles (Tag im Kalender gewählt) fragt ein Fenster, ob die Huddle-Zeit zu
+  zählen beginnen soll — „Timer starten“ oder „Ohne Timer“. Läuft die Uhr bereits, entfällt die Frage.
+
 ## [1.7.0] – 2026-11-30
 
 ### Neu
