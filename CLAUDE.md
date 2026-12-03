@@ -107,8 +107,9 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   Anteil an Summen bzw. Ø je erfasstem Tag). Unabhängig von den Abweichungsregeln (jeder Wert > 0 bleibt Abweichung).
   **Board gelb „in Toleranz“:** `dayInTolerance(kat, iso)` (nur Q/P: einzige Ursache Ausschuss ≤ Toleranz bzw. ungeplante
   Ausfälle ≤ Grenzwert, keine Menge-/Nacharbeits-/Hand-Abweichung) → `boardTone()` = ok/tol/nok; nicht gespeichert
-  (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. Bilanz `sumCountsEl`/`sumBarEl`, Grünquote = grün ÷
-  (grün+gelb+rot). Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
+  (Board bleibt ok/nok), sondern beim Anzeigen/Zählen berechnet. **Dunkelgrün „über Plan“:** `dayOverPlan` (nur P: einzige
+  Ursache produziert > geplant) → Ton `plus`; `nokTone()` = plus/tol/nok, Grünquote = (grün+dunkelgrün) ÷ alle
+  (`toneGreen`/`toneRated`), Server `overPlan` in `monthlyreport.js`; über Plan hindert „in Toleranz“ nicht. Bilanz `sumCountsEl`/`sumBarEl`. Server-Gegenstück `inTolerance` in `monthlyreport.js` — Regeländerungen dort mitziehen.
 - **Berechtigungen** `can()`: viewer (Nur Lesen), editor (Bearbeiten), manager (Teamleitung: + Löschen,
   Stammdaten, Benutzer ohne Admin-Konten), admin (alles). Der Server prüft dasselbe (`http.js`, `users.js`).
 - **Anwenderdoku** im Array `DOCS` (Gruppen `DOC_GROUPS`; je Thema `intro`, optional `flow`, `sections` mit

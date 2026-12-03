@@ -95,6 +95,8 @@
   --accent-ink:#ffffff;
   --good:      #15a34a;
   --good-text: #15803d;
+  --plus:      #14532d;
+  --plus-text: #14532d;
   --warn:      #d9930d;
   --warn-text: #92400e;
   --crit:      #dc2626;
@@ -128,6 +130,8 @@
     --accent-ink:#0b1220;
     --good:      #4ade80;
     --good-text: #4ade80;
+    --plus:      #15803d;
+    --plus-text: #22c55e;
     --warn:      #fbbf24;
     --warn-text: #fbbf24;
     --crit:      #f87171;
@@ -160,6 +164,8 @@
   --accent-ink:#0b1220;
   --good:      #4ade80;
   --good-text: #4ade80;
+  --plus:      #15803d;
+  --plus-text: #22c55e;
   --warn:      #fbbf24;
   --warn-text: #fbbf24;
   --crit:      #f87171;
@@ -369,6 +375,7 @@ h1 { font-size: 21px; font-weight: 600; margin: 0; letter-spacing: -.01em; text-
 }
 .pill.ok   { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good-text); }
 .pill.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn-text); }
+.pill.plus { background: color-mix(in srgb, var(--plus) 18%, transparent); color: var(--plus-text); }
 .pill.crit { background: color-mix(in srgb, var(--crit) 14%, transparent); color: var(--crit-text); }
 
 .oee-parts { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
@@ -406,6 +413,7 @@ table.board td.rowhead { padding-right: 10px; }
 .cell.ok  { background: color-mix(in srgb, var(--good) 78%, var(--surface)); border-color: transparent; color: #fff; }
 .cell.nok { background: var(--crit); border-color: transparent; color: #fff; }
 .cell.tol { background: var(--warn); border-color: transparent; color: #3b2a00; }
+.cell.plus { background: var(--plus); border-color: transparent; color: #fff; }
 .cell.is-today { box-shadow: 0 0 0 2px var(--accent); }
 .cell:disabled { opacity: .35; cursor: default; }
 .board-legend { display: flex; gap: 18px; margin-top: 14px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
@@ -954,19 +962,22 @@ table.board th.is-today .wd { color: var(--accent); }
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .sum-pct.mute { color: var(--muted); font-weight: 600; }
-.sum-counts { display: flex; align-items: baseline; gap: 16px; }
-.sum-count { display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sum-counts { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
+.sum-count { display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .sum-count b { font-size: 21px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .sum-count.good b { color: var(--good-text); }
 .sum-count.bad b { color: var(--crit-text); }
 .sum-count.warn b { color: var(--warn-text); }
+.sum-count.plus b { color: var(--plus-text); }
 .sum-count.mute b { color: var(--muted); }
 .sum-bar { display: flex; gap: 2px; height: 6px; border-radius: 4px; overflow: hidden; background: var(--line-soft); }
 .sum-bar .seg { height: 100%; }
 .sum-bar .seg.g { background: var(--good); }
 .sum-bar .seg.r { background: var(--crit); }
 .sum-bar .seg.y { background: var(--warn); }
+.sum-bar .seg.p { background: var(--plus); }
 .cd-tol { margin: 0 0 10px; font-size: 13px; color: var(--warn-text); }
+.cd-tol.plus { color: var(--plus-text); }
 
 /* ============ Tagesbericht ============ */
 .report-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
@@ -1489,6 +1500,8 @@ kbd {
 .tv-sq.bad { background: color-mix(in srgb, var(--crit) 16%, var(--surface)); border-color: var(--crit); }
 .tv-sq.tol { background: color-mix(in srgb, var(--warn) 18%, var(--surface)); border-color: var(--warn); }
 .tv-sq.tol .tv-sq-icon, .tv-sq.tol .tv-sq-state { color: var(--warn-text); }
+.tv-sq.plus { background: color-mix(in srgb, var(--plus) 18%, var(--surface)); border-color: var(--plus); }
+.tv-sq.plus .tv-sq-icon, .tv-sq.plus .tv-sq-state { color: var(--plus-text); }
 .tv-sq-letter { width: 1.9em; height: 1.9em; border-radius: 8px; display: inline-grid; place-items: center; color: #fff; font-weight: 700; flex: none; }
 .tv-sq .tv-sq-letter { width: 2.4em; height: 2.4em; font-size: 1.4em; border-radius: 12px; }
 .tv-sq-name { font-weight: 600; font-size: 1.15em; }
@@ -1522,6 +1535,7 @@ kbd {
 .tv-cell.ok { background: var(--good); border-color: var(--good); color: #06240f; }
 .tv-cell.bad { background: var(--crit); border-color: var(--crit); }
 .tv-cell.tol { background: var(--warn); border-color: var(--warn); color: #3b2a00; }
+.tv-cell.plus { background: var(--plus); border-color: var(--plus); color: #fff; }
 .tv-cell.future { opacity: .35; }
 .tv-cell.today { outline: 3px solid var(--accent); outline-offset: 1px; }
 .tv-grid-rate { text-align: right; font-weight: 700; font-size: 1.3em; font-variant-numeric: tabular-nums; }
@@ -2094,6 +2108,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <div class="board-scroll" id="boardScroll"></div>
     <div class="board-legend">
       <span class="lg"><span class="lg-swatch" style="background: var(--good)"></span> In Ordnung</span>
+      <span class="lg"><span class="lg-swatch" style="background: var(--plus)"></span> Mehr produziert als geplant (Produktivität)</span>
       <span class="lg"><span class="lg-swatch" style="background: var(--warn)"></span> Abweichung in Toleranz (Produktivität, Qualität)</span>
       <span class="lg"><span class="lg-swatch" style="background: var(--crit)"></span> Abweichung</span>
       <span class="lg"><span class="lg-swatch" style="background: var(--surface-2); border: 1px solid var(--line)"></span> Offen</span>
@@ -4899,12 +4914,12 @@ window.SFM = (function () {
   function buildSumCards(container, data, days, y, m) {
     container.innerHTML = "";
     CATS.forEach(function (c) {
-      var n = { ok: 0, tol: 0, nok: 0 };
+      var n = { ok: 0, plus: 0, tol: 0, nok: 0 };
       for (var dd = 1; dd <= days; dd++) {
         var t = boardTone(c.key, y, m, dd, data[c.key][dd]);
         if (t) n[t]++;
       }
-      var ok = n.ok, rated = n.ok + n.tol + n.nok;
+      var ok = toneGreen(n), rated = toneRated(n);
       var pct = rated ? Math.round(ok * 100 / rated) + " %" : "–";
       var card = el("div", "sum-card");
       card.title = sumTitle(c, n, rated, pct);
@@ -4914,7 +4929,7 @@ window.SFM = (function () {
       head.appendChild(letter);
       head.appendChild(el("span", "sum-card-name", c.name));
       var pctEl = el("span", "sum-pct" + (rated ? "" : " mute"), pct);
-      pctEl.title = rated ? "Grünquote — Anteil grüner Tage an den bewerteten Tagen" : "Noch keine bewerteten Tage";
+      pctEl.title = rated ? "Grünquote — Anteil grüner (auch dunkelgrüner) Tage an den bewerteten Tagen" : "Noch keine bewerteten Tage";
       head.appendChild(pctEl);
       card.appendChild(head);
       card.appendChild(sumCountsEl(c, n));
@@ -4931,14 +4946,14 @@ window.SFM = (function () {
     container.innerHTML = "";
     var to = dateOnly(toIso);
     CATS.forEach(function (c) {
-      var n = { ok: 0, tol: 0, nok: 0 };
+      var n = { ok: 0, plus: 0, tol: 0, nok: 0 };
       for (var dt = dateOnly(fromIso); dt <= to; dt.setDate(dt.getDate() + 1)) {
         var y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
         var data = state.boards[y + "-" + (m + 1)];
         var t = boardTone(c.key, y, m, d, data && data[c.key] ? data[c.key][d] : null);
         if (t) n[t]++;
       }
-      var ok = n.ok, rated = n.ok + n.tol + n.nok;
+      var ok = toneGreen(n), rated = toneRated(n);
       var pct = rated ? Math.round(ok * 100 / rated) : null;
       var card = el("div", "card bilanz-card" + (rated && pct === 0 ? " crit" : ""));
       card.style.setProperty("--cat-border", catColor(c.key));
@@ -5403,7 +5418,7 @@ window.SFM = (function () {
     if (catKey !== "Q" && catKey !== "P") return false;
     var rec = dailyRecord(iso);
     if (!rec || rec.revision) return false;
-    var okSrc = catKey === "Q" ? function (k) { return k === "scrap"; } : function (k) { return /^out-/.test(k); };
+    var okSrc = catKey === "Q" ? function (k) { return k === "scrap"; } : function (k) { return /^out-/.test(k) || k === "menge"; };
     var otherDev = agendaDevs(catKey, iso).some(function (d) {
       var m = /^auto:(.+)$/.exec(String(d.src || ""));
       return !m || !okSrc(m[1]);
@@ -5414,20 +5429,43 @@ window.SFM = (function () {
       if (reworkDeviates(numOrNull(rec.nacharbeit))) return false;
       return scrapState(numOrNull(rec.ausschuss), prod) === "warn";
     }
-    if (mengeDeviates(numOrNull(rec.geplant), numOrNull(rec.produziert))) return false;
+    // Weniger als geplant macht den Tag rot; mehr als geplant verhindert „in Toleranz“ nicht
+    var planP = numOrNull(rec.geplant), prodP = numOrNull(rec.produziert);
+    if (mengeDeviates(planP, prodP) && prodP < planP) return false;
     return outageState(valueOf("ausfall", rec), 1) === "warn";
   }
-  // Farbe einer Board-Zelle: "ok" | "tol" | "nok" | null (v = gespeicherter Status)
-  function boardTone(catKey, y, m, d, v) {
-    if (v === "nok" && dayInTolerance(catKey, isoOf(new Date(y, m, d)))) return "tol";
-    return v === "ok" || v === "nok" ? v : null;
+  /* SQIDP-Board „dunkelgrün = über Plan“: Produktivität weicht nur ab, weil mehr produziert als geplant wurde
+     (keine ungeplanten Ausfälle, keine anderen Abweichungen). Bleibt begründungspflichtig, wird aber dunkelgrün
+     gezeigt und zählt in der Grünquote wie grün. Nicht gespeichert, sondern berechnet (wie „in Toleranz“). */
+  function dayOverPlan(catKey, iso) {
+    if (catKey !== "P") return false;
+    var rec = dailyRecord(iso);
+    if (!rec || rec.revision) return false;
+    var plan = numOrNull(rec.geplant), prod = numOrNull(rec.produziert);
+    if (!mengeDeviates(plan, prod) || prod < plan) return false;
+    if (outageDeviates(outageTotal(rec, "U"))) return false;
+    return !agendaDevs("P", iso).some(function (d) { return String(d.src || "") !== "auto:menge"; });
   }
-  var TONE_LABEL = { ok: "In Ordnung", tol: "Abweichung in Toleranz", nok: "Abweichung" };
-  // Zählung grün / gelb / rot für die Monatsbilanz (Grünquote = grün ÷ alle bewerteten Tage)
+  // Ton eines als Abweichung gespeicherten Tages: "plus" (über Plan) | "tol" (in Toleranz) | "nok"
+  function nokTone(catKey, iso) {
+    return dayOverPlan(catKey, iso) ? "plus" : dayInTolerance(catKey, iso) ? "tol" : "nok";
+  }
+  // Farbe einer Board-Zelle: "ok" | "plus" | "tol" | "nok" | null (v = gespeicherter Status)
+  function boardTone(catKey, y, m, d, v) {
+    if (v === "nok") return nokTone(catKey, isoOf(new Date(y, m, d)));
+    return v === "ok" ? v : null;
+  }
+  var TONE_LABEL = { ok: "In Ordnung", plus: "Über Plan", tol: "Abweichung in Toleranz", nok: "Abweichung" };
+  var TONE_CSV = { ok: "OK", plus: "Über Plan", tol: "In Toleranz", nok: "Abweichung" };
+  // Grünquote: grüne und dunkelgrüne Tage ÷ alle bewerteten Tage
+  function toneRated(n) { return n.ok + n.plus + n.tol + n.nok; }
+  function toneGreen(n) { return n.ok + n.plus; }
+  // Zählung grün / dunkelgrün / gelb / rot für die Monatsbilanz (Grünquote = grün + dunkelgrün ÷ alle bewerteten Tage)
   function sumCountsEl(c, n) {
     var counts = el("div", "sum-counts");
-    [["ok", "grün", "good"], ["tol", "gelb", "warn"], ["nok", "rot", "bad"]].forEach(function (x) {
+    [["ok", "grün", "good"], ["plus", "über Plan", "plus"], ["tol", "gelb", "warn"], ["nok", "rot", "bad"]].forEach(function (x) {
       if (x[0] === "tol" && c.key !== "Q" && c.key !== "P") return;   // nur Kategorien mit Toleranz
+      if (x[0] === "plus" && c.key !== "P") return;                   // „über Plan“ nur bei Produktivität
       var sp = el("span", "sum-count " + (n[x[0]] > 0 ? x[2] : "mute"));
       sp.appendChild(el("b", "", String(n[x[0]])));
       sp.appendChild(document.createTextNode(x[1]));
@@ -5437,13 +5475,13 @@ window.SFM = (function () {
   }
   function sumBarEl(n) {
     var bar = el("div", "sum-bar");
-    [["ok", "g"], ["tol", "y"], ["nok", "r"]].forEach(function (x) {
+    [["ok", "g"], ["plus", "p"], ["tol", "y"], ["nok", "r"]].forEach(function (x) {
       if (n[x[0]] > 0) { var sg = el("span", "seg " + x[1]); sg.style.flexGrow = String(n[x[0]]); bar.appendChild(sg); }
     });
     return bar;
   }
   function sumTitle(c, n, rated, pct) {
-    return c.name + ": " + n.ok + "× in Ordnung" + (n.tol ? ", " + n.tol + "× in Toleranz" : "") + ", " + n.nok + "× Abweichung" +
+    return c.name + ": " + n.ok + "× in Ordnung" + (n.plus ? ", " + n.plus + "× über Plan" : "") + (n.tol ? ", " + n.tol + "× in Toleranz" : "") + ", " + n.nok + "× Abweichung" +
       (rated ? " — Grünquote " + pct : "");
   }
   // Ampel für eine Kachel (Tag oder Zeitraum); liefert { st, note } oder null
@@ -6932,10 +6970,11 @@ window.SFM = (function () {
     var letter = el("span", "sq-letter", letterOf(catKey));
     letter.style.background = catColor(catKey);
     head.appendChild(letter);
-    if (st === "nok" && dayInTolerance(catKey, iso)) st = "tol";
-    head.appendChild(el("span", "pill " + (st === "ok" ? "ok" : st === "tol" ? "warn" : st === "nok" ? "crit" : "neutral"),
+    if (st === "nok") st = nokTone(catKey, iso);
+    head.appendChild(el("span", "pill " + (st === "ok" ? "ok" : st === "plus" ? "plus" : st === "tol" ? "warn" : st === "nok" ? "crit" : "neutral"),
       st ? TONE_LABEL[st] : "Offen"));
     body.appendChild(head);
+    if (st === "plus") body.appendChild(el("p", "cd-tol plus", "Mehr produziert als geplant — weiterhin eine Abweichung mit Begründung, aber dunkelgrün und in der Grünquote als grün gezählt."));
     if (st === "tol") body.appendChild(el("p", "cd-tol", catKey === "Q"
       ? "Ausschuss innerhalb der Toleranz von " + fmtNum(settings.limits.scrapPct, 1) + " % der produzierten Menge — weiterhin eine Abweichung mit Begründung, aber gelb gezählt."
       : "Ungeplante Ausfälle innerhalb des Grenzwerts von " + fmtNum(settings.limits.outageHours, 1) + " h je Tag — weiterhin eine Abweichung mit Begründung, aber gelb gezählt."));
@@ -6957,7 +6996,7 @@ window.SFM = (function () {
     // Von Hand erfasste Abweichungen stehen schon oben (mit „Öffnen“) — nicht doppelt als Maßnahme zeigen
     var devs = deviationsForIso(iso).filter(function (d) { return d.cat === catKey && mdl.extra.indexOf(d) < 0; });
     if (st === "ok" && !devs.length && !items.length) body.appendChild(el("p", "cd-empty", "Für diesen Tag wurde nichts Auffälliges gemeldet."));
-    if ((st === "nok" || st === "tol") && !devs.length && !items.length) body.appendChild(el("p", "cd-empty", "Für diese Abweichung sind keine Details erfasst."));
+    if ((st === "nok" || st === "tol" || st === "plus") && !devs.length && !items.length) body.appendChild(el("p", "cd-empty", "Für diese Abweichung sind keine Details erfasst."));
     if (!st && !devs.length && !items.length) body.appendChild(el("p", "cd-empty", "Für diesen Tag wurde noch kein Status gesetzt."));
     if (devs.length) body.appendChild(el("div", "cd-sec-label cd-sec-gap", devs.length === 1 ? "Maßnahme" : "Maßnahmen"));
     else if (mdl.findings.length) body.appendChild(el("p", "cd-empty", "Zu den erkannten Abweichungen ist noch keine Maßnahme erfasst."));
@@ -7045,7 +7084,7 @@ window.SFM = (function () {
           var tone = boardTone(c.key, viewY, viewM, day, st);
           var wd = new Date(viewY, viewM, day).getDay();
           var cell = el("button", "cell" + (tone ? " " + tone : "") + (isCur && day === TODAY_D ? " is-today" : "") + (wd === 0 || wd === 6 ? " weekend" : ""));
-          cell.textContent = tone === "ok" ? "✓" : tone ? "!" : "";
+          cell.textContent = tone === "ok" ? "✓" : tone === "plus" ? "+" : tone ? "!" : "";
           cell.disabled = isCur && day > TODAY_D;
           cell.setAttribute("aria-label", c.name + ", " + day + ". " + MONTH_NAMES[viewM] + " " + viewY + ": " +
             (tone ? TONE_LABEL[tone] : "offen") + " — Details anzeigen");
@@ -9307,14 +9346,14 @@ window.SFM = (function () {
     var row = el("div", "tv-status-row");
     CATS.forEach(function (c) {
       var as = iso ? agendaStateOf(c.key, iso) : { st: null };
-      var tolT = as.st === "nok" && dayInTolerance(c.key, iso);
-      var t = el("div", "tv-sq " + (as.st === "ok" ? "ok" : tolT ? "tol" : as.st === "nok" ? "bad" : "open"));
+      var toneT = as.st === "nok" ? nokTone(c.key, iso) : null, tolT = toneT === "tol", plusT = toneT === "plus";
+      var t = el("div", "tv-sq " + (as.st === "ok" ? "ok" : plusT ? "plus" : tolT ? "tol" : as.st === "nok" ? "bad" : "open"));
       var chip = el("span", "tv-sq-letter", letterOf(c.key));
       chip.style.background = catColor(c.key);
       t.appendChild(chip);
       t.appendChild(el("div", "tv-sq-name", c.name));
       t.appendChild(el("div", "tv-sq-icon", as.st === "ok" ? "✓" : as.st === "nok" ? "!" : "–"));
-      t.appendChild(el("div", "tv-sq-state", as.st === "ok" ? "in Ordnung" : tolT ? "in Toleranz" : as.st === "nok" ? as.count + (as.count === 1 ? " Abweichung" : " Abweichungen") : "offen"));
+      t.appendChild(el("div", "tv-sq-state", as.st === "ok" ? "in Ordnung" : plusT ? "über Plan" : tolT ? "in Toleranz" : as.st === "nok" ? as.count + (as.count === 1 ? " Abweichung" : " Abweichungen") : "offen"));
       row.appendChild(t);
     });
     st.appendChild(row);
@@ -9387,16 +9426,16 @@ window.SFM = (function () {
       for (var d2 = 1; d2 <= days; d2++) {
         var v = boardTone(c.key, Y, M, d2, data[c.key][d2]);
         if (v) rated++;
-        if (v === "ok") ok++;
-        grid.appendChild(el("div", "tv-cell " + (v === "ok" ? "ok" : v === "tol" ? "tol" : v === "nok" ? "bad" : d2 > TODAY_D ? "future" : "open") + (d2 === TODAY_D ? " today" : ""),
-          v === "ok" ? "✓" : v ? "!" : ""));
+        if (v === "ok" || v === "plus") ok++;
+        grid.appendChild(el("div", "tv-cell " + (v === "ok" ? "ok" : v === "plus" ? "plus" : v === "tol" ? "tol" : v === "nok" ? "bad" : d2 > TODAY_D ? "future" : "open") + (d2 === TODAY_D ? " today" : ""),
+          v === "ok" ? "✓" : v === "plus" ? "+" : v ? "!" : ""));
       }
       var rate = rated ? Math.round(ok * 100 / rated) : null;
       grid.appendChild(el("div", "tv-grid-rate " + (rate == null ? "" : tvState(rate >= 80, rate >= 60)), rate == null ? "–" : rate + " %"));
     });
     card.appendChild(grid);
     var legend = el("div", "tv-legend");
-    [["ok", "In Ordnung"], ["tol", "In Toleranz"], ["bad", "Abweichung"], ["open", "Offen"]].forEach(function (l) {
+    [["ok", "In Ordnung"], ["plus", "Über Plan"], ["tol", "In Toleranz"], ["bad", "Abweichung"], ["open", "Offen"]].forEach(function (l) {
       var it = el("span", "tv-legend-item");
       it.appendChild(el("span", "tv-cell " + l[0]));
       it.appendChild(document.createTextNode(l[1]));
@@ -9643,7 +9682,7 @@ window.SFM = (function () {
       var row = [letterOf(c.key) + " — " + c.name];
       for (var i = 1; i <= days; i++) {
         var st = boardTone(c.key, viewY, viewM, i, data[c.key][i]);
-        row.push(st === "ok" ? "OK" : st === "tol" ? "In Toleranz" : st === "nok" ? "Abweichung" : "");
+        row.push(TONE_CSV[st] || "");
       }
       rows.push(row);
     });
@@ -9672,7 +9711,7 @@ window.SFM = (function () {
       var m = metricsFor(iso);
       var p = parseIso(iso);
       var data = boardDataFor(p.y, p.m);
-      var stAt = function (cat) { var v = boardTone(cat, p.y, p.m, p.d, data[cat][p.d]); return v === "ok" ? "OK" : v === "tol" ? "In Toleranz" : v === "nok" ? "Abweichung" : ""; };
+      var stAt = function (cat) { return TONE_CSV[boardTone(cat, p.y, p.m, p.d, data[cat][p.d])] || ""; };
       rows.push([
         fmtDate(iso),
         rec.ausfall != null ? fmtNum(numOrNull(rec.ausfall), 1) : "",
@@ -11191,7 +11230,7 @@ window.SFM = (function () {
       intro: "Das Dashboard ist die Startseite nach der Anmeldung. Es zeigt die Lage der Linie für einen frei wählbaren Zeitraum.",
       sections: [
         { h: "Aufbau", img: "dashboard", cap: "Dashboard „Standard“ im Zeitraum Monat", list: [
-          "<b>Monatsbilanz SQIDP</b> — grüne, gelbe (in Toleranz) und rote Tage je Kategorie; Grünquote = Anteil grüner Tage an den bewerteten Tagen.",
+          "<b>Monatsbilanz SQIDP</b> — grüne, dunkelgrüne (über Plan), gelbe (in Toleranz) und rote Tage je Kategorie; Grünquote = Anteil grüner und dunkelgrüner Tage an den bewerteten Tagen.",
           "<b>OEE</b> mit Verfügbarkeit, Leistung und Qualität, <b>First Pass Yield</b> und <b>Termintreue</b> mit Ziellinie und Vergleich zum Vorzeitraum.",
           "<b>Kacheln</b> — Tage unfallfrei, offene Maßnahmen, Ausfälle, Mengen, Inventory und weitere Werte.",
           "Farben: grün = Ziel erreicht, gelb/orange = knapp darunter, rot = deutlich darunter. Die Kacheln Ausschuss und Ungeplante Produktionsausfälle werden gelb bis zum Grenzwert und rot darüber. Ziele und Grenzwerte stehen in den Stammdaten.",
@@ -11254,10 +11293,11 @@ window.SFM = (function () {
       sections: [
         { h: "Lesen", img: "sqidp-board", cap: "SQIDP-Board mit Monatsbilanz", list: [
           "<b>Grün ✓</b> — Punkt im Huddle ohne Abweichung besprochen.",
+          "<b>Dunkelgrün +</b> — mehr produziert als geplant (nur Produktivität, sonst keine Abweichung dort). Bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün.",
           "<b>Gelb !</b> — Abweichung in Toleranz (nur Qualität und Produktivität): Ausschuss höchstens bis zur Toleranz bzw. ungeplante Ausfälle höchstens bis zum Grenzwert aus den Stammdaten, sonst nichts. Bleibt eine Abweichung mit Begründung.",
           "<b>Rot !</b> — mindestens eine Abweichung an diesem Tag (über dem Grenzwert, Menge ungleich Plan bei Produktivität, Nacharbeit oder von Hand erfasst).",
           "<b>Hell</b> — noch offen bzw. Tag liegt in der Zukunft.",
-          "Oben die Monatsbilanz je Kategorie: grün, gelb und rot gezählt. Die Grünquote ist der Anteil grüner Tage an allen bewerteten Tagen — gelbe Tage zählen also nicht als grün. Dieselbe Zählung zeigt die Monatsbilanz im Dashboard, im TV-Modus und im Monatsbericht."
+          "Oben die Monatsbilanz je Kategorie: grün, dunkelgrün (über Plan, nur Produktivität), gelb und rot gezählt. Die Grünquote ist der Anteil grüner und dunkelgrüner Tage an allen bewerteten Tagen — gelbe Tage zählen also nicht als grün. Dieselbe Zählung zeigt die Monatsbilanz im Dashboard, im TV-Modus und im Monatsbericht."
         ] },
         { h: "Details zu einem Tag", img: "board-tag", cap: "Klick auf eine Zelle", small: true,
           p: "Ein Klick auf eine Zelle zeigt den Status und alle Abweichungen des Tages in dieser Kategorie mit ihrer Begründung (fehlt sie, steht „Begründung fehlt noch“), geplante Stillstände mit Begründung, die zugehörigen Maßnahmen und die Tagesnotiz. Das Board selbst ist nur lesend — den Status setzt der Huddle. Mit ◀ ▶ (oder den Pfeiltasten) durch die Monate blättern; „Drucken“ und „CSV-Export“ stehen oben rechts." }
@@ -11702,15 +11742,15 @@ window.SFM = (function () {
       var as = agendaStateOf(c.key, reportIso);
       var stv = as.st;
       if (stv === "ok") greens++;
-      var tolR = stv === "nok" && dayInTolerance(c.key, reportIso);
+      var toneR = stv === "nok" ? nokTone(c.key, reportIso) : null, tolR = toneR === "tol", plusR = toneR === "plus";
       var row = el("div", "rs-row");
       row.style.setProperty("--cat-accent", catColor(c.key));
       var letter = el("span", "sq-letter", letterOf(c.key));
       letter.style.background = catColor(c.key);
       row.appendChild(letter);
       row.appendChild(el("span", "rs-name", c.name));
-      row.appendChild(el("span", "pill " + (stv === "ok" ? "ok" : tolR ? "warn" : stv === "nok" ? "crit" : "neutral"),
-        stv === "ok" ? "In Ordnung" : stv === "nok" ? as.count + (as.count === 1 ? " Abweichung" : " Abweichungen") + (tolR ? " · in Toleranz" : "") : "Offen"));
+      row.appendChild(el("span", "pill " + (stv === "ok" ? "ok" : plusR ? "plus" : tolR ? "warn" : stv === "nok" ? "crit" : "neutral"),
+        stv === "ok" ? "In Ordnung" : stv === "nok" ? as.count + (as.count === 1 ? " Abweichung" : " Abweichungen") + (plusR ? " · über Plan" : tolR ? " · in Toleranz" : "") : "Offen"));
       stList.appendChild(row);
     });
     // Abweichungen des Tages mit Begründung

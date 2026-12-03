@@ -9,6 +9,13 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **SQIDP-Board: Dunkelgrün = mehr produziert als geplant.** Weicht Produktivität nur ab, weil mehr als geplant
+  produziert wurde (keine ungeplanten Ausfälle, keine anderen Abweichungen), ist das Feld dunkelgrün mit „+“ statt
+  rot. Es bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün. Die Monatsbilanz zählt
+  grün · über Plan · gelb · rot – auch im Dashboard, TV-Modus, Tagesbericht, CSV-Export und Monatsbericht. Mehr als
+  geplant zusammen mit ungeplanten Ausfällen im Grenzwert ergibt gelb statt rot.
+
 ### Geändert
 - **Menge gehört jetzt zu Produktivität.** Weichen geplante und produzierte Menge voneinander ab, ist das eine
   Abweichung bei **Produktivität** statt bei Qualität. Im Huddle stehen beide Mengen im Punkt Produktivität;
