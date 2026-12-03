@@ -53,9 +53,9 @@ const W = 1440, H = 900;
   await p.click('#dtab-prod'); await wait(300); await shot('huddle-produktion');
   await p.click('#dailyDlgClose'); await wait(500);
   await shot('huddle-runde');
-  await p.locator('#agendaList .agenda-item').nth(1).click(); await wait(600); await shot('huddle-agenda');
+  await p.locator('#agendaList .agenda-item').nth(2).click(); await wait(600); await shot('huddle-agenda');
   await p.click('#agOk'); await wait(300);
-  await p.locator('#agendaList .agenda-item').nth(4).click(); await wait(600); await shot('huddle-produktivitaet');
+  await p.locator('#agendaList .agenda-item').nth(1).click(); await wait(600); await shot('huddle-produktivitaet');
   await p.click('#agOk'); await wait(300);
   if (await p.isVisible('#huddleRevBtn')) { await p.click('#huddleRevBtn'); await wait(600); await shot('revision', { clip: await box('dialog[open]', 28) }); await p.keyboard.press('Escape'); await wait(300); }
   else console.log('Revision-Knopf nicht sichtbar');

@@ -65,7 +65,8 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   `SFM` ist das Sync-Modul (`SFM.isServer()`, `SFM.api()`, `SFM.health()`); am Server startet das Board leer.
 - **Dokumente:** `state` (Board, Tageswerte `state.dailyData[iso]`, Abweichungen, `reasons`, `huddleLog`,
   `safetyLog`), `settings` (Stammdaten, Verteiler …), `users`. Gespeichert als Ganzes mit Revisionsnummer.
-- **Kategorien** `CATS`: S Sicherheit, Q Qualität, **C = Inventory (Buchstabe „I“)**, D Lieferung, P Produktivität.
+- **Kategorien** `CATS` in der Reihenfolge **S → P → Q → I → D** (überall, auch Agenda `AGENDA`, Exporte, Monatsbericht):
+  S Sicherheit, P Produktivität, Q Qualität, **C = Inventory (Buchstabe „I“)**, D Lieferung. Der Name „SQIDP“ bleibt.
 - **Tageswerte** `DAILY_FIELDS`; Ausfälle je Gruppe U/G und Art (`outageKey(g,k)`, `OUTAGE_KINDS`:
   pers, tech, orga, ruest); Summen immer über `outageTotal()` — nie das Rohfeld `ausfall`/`ausfallGeplant` lesen.
 - **Wertekatalog** `VALUE_CATALOG` + `valueOf(key, rec)`: einzige Quelle für Diagramme, Kacheln und Auswahl
@@ -73,7 +74,8 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
 - **Kennzahlen:** OEE = Verfügbarkeit × Leistung × Qualität; Verfügbarkeit: geplante Stillstände verkürzen die
   Planzeit, ungeplante mindern sie; FPY = (produziert − Ausschuss − Nacharbeit) ÷ produziert; Termintreue =
   pünktlich ÷ fällig. Zeiträume: Quoten aus Summen (`RATIO_PARTS`), nicht Mittel der Tagesquoten.
-- **Huddle/Agenda:** `FINDING_RULES` (zwingende Abweichungen aus Tageswerten), `NOTE_RULES` (geplante
+- **Huddle/Agenda:** `FINDING_RULES` (zwingende Abweichungen aus Tageswerten; **Mengenabweichung `menge` gehört zu P**,
+  Q nur Nacharbeit/Ausschuss; Altdaten stellt `migrateMengeToP()` beim Laden idempotent um), `NOTE_RULES` (geplante
   Stillstände: keine Abweichung, aber begründungspflichtig), Begründungen `state.reasons["iso|Kat|Schlüssel"]`.
   „Besprochen“ = `agendaChecked()` = Haken **und** keine fehlende Begründung; gelöschte Begründung entfernt den
   Haken; geänderte Werte setzen „besprochen“ zurück (`reopenAgenda`).

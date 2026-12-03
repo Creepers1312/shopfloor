@@ -14,9 +14,9 @@ const META_KEY = "monthly_report";
 const MAX_RECIPIENTS = 30;
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const CATS = [
-  { key: "S", letter: "S", name: "Sicherheit" }, { key: "Q", letter: "Q", name: "Qualität" },
-  { key: "C", letter: "I", name: "Inventory" }, { key: "D", letter: "D", name: "Lieferung" },
-  { key: "P", letter: "P", name: "Produktivität" }
+  { key: "S", letter: "S", name: "Sicherheit" }, { key: "P", letter: "P", name: "Produktivität" },
+  { key: "Q", letter: "Q", name: "Qualität" }, { key: "C", letter: "I", name: "Inventory" },
+  { key: "D", letter: "D", name: "Lieferung" }
 ];
 const OUTAGE_KINDS = [
   { k: "pers", label: "Personen-Ausfälle" }, { k: "tech", label: "Technische Ausfälle" },
@@ -127,11 +127,13 @@ function compute(state, settings, y, m, now = new Date()) {
     const autoKey = (d) => { const mm = /^auto:(.+)$/.exec(String(d.src || "")); return mm ? mm[1] : null; };
     if (devList.some((d) => d.cat === cat && (d.created || d.due) === iso && !(autoKey(d) && okSrc(autoKey(d))))) return false;
     if (cat === "Q") {
-      const plan = num(rec.geplant), prod = num(rec.produziert), rework = num(rec.nacharbeit), sc = num(rec.ausschuss);
-      if (plan != null && prod != null && Math.abs(prod - plan) > 0.004) return false;   // MENGE_TOLERANZ
+      const prod = num(rec.produziert), rework = num(rec.nacharbeit), sc = num(rec.ausschuss);
       if (rework != null && rework > 0) return false;
       return sc != null && sc > 0 && prod > 0 && sc * 100 / prod <= limits.scrapPct;
     }
+    // Mengenabweichung gehört zu Produktivität und macht den Tag rot
+    const plan = num(rec.geplant), prod = num(rec.produziert);
+    if (plan != null && prod != null && Math.abs(prod - plan) > 0.004) return false;   // MENGE_TOLERANZ
     const h = outageTotal(rec, "U");
     return h != null && h > 0 && h <= limits.outageHours;
   };

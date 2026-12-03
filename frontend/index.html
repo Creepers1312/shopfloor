@@ -2094,7 +2094,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <div class="board-scroll" id="boardScroll"></div>
     <div class="board-legend">
       <span class="lg"><span class="lg-swatch" style="background: var(--good)"></span> In Ordnung</span>
-      <span class="lg"><span class="lg-swatch" style="background: var(--warn)"></span> Abweichung in Toleranz (Qualität, Produktivität)</span>
+      <span class="lg"><span class="lg-swatch" style="background: var(--warn)"></span> Abweichung in Toleranz (Produktivität, Qualität)</span>
       <span class="lg"><span class="lg-swatch" style="background: var(--crit)"></span> Abweichung</span>
       <span class="lg"><span class="lg-swatch" style="background: var(--surface-2); border: 1px solid var(--line)"></span> Offen</span>
     </div>
@@ -2119,10 +2119,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <select class="perm-select" id="filterCat" aria-label="Nach Kategorie filtern">
       <option value="">Alle Kategorien</option>
       <option value="S">S — Sicherheit</option>
+      <option value="P">P — Produktivität</option>
       <option value="Q">Q — Qualität</option>
       <option value="C">I — Inventory</option>
       <option value="D">D — Lieferung</option>
-      <option value="P">P — Produktivität</option>
     </select>
     <select class="perm-select" id="filterOwner" aria-label="Nach Verantwortlichem filtern">
       <option value="">Alle Verantwortlichen</option>
@@ -2937,10 +2937,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
           <label for="fCat">Kategorie</label>
           <select id="fCat">
             <option value="S">S — Sicherheit</option>
+            <option value="P">P — Produktivität</option>
             <option value="Q">Q — Qualität</option>
             <option value="C">I — Inventory</option>
             <option value="D">D — Lieferung</option>
-            <option value="P">P — Produktivität</option>
           </select>
         </div>
         <div class="field">
@@ -3722,13 +3722,14 @@ window.SFM = (function () {
      ===================================================================== */
 
   /* ---------- 1. Kategorien, Phasen, Agenda ---------- */
-  // Intern S, Q, C, D, P — angezeigt wird der "letter" (C erscheint als I = Inventory)
+  // Intern S, P, Q, C, D — angezeigt wird der "letter" (C erscheint als I = Inventory). Reihenfolge überall
+  // S → P → Q → I → D: Produktivität (mit Planmenge/produzierter Menge) kommt vor Qualität.
   var CATS = [
     { key: "S", name: "Sicherheit", varName: "--cat-s" },
+    { key: "P", name: "Produktivität", varName: "--cat-p" },
     { key: "Q", name: "Qualität",   varName: "--cat-q" },
     { key: "C", letter: "I", name: "Inventory", varName: "--cat-c" },
-    { key: "D", name: "Lieferung",  varName: "--cat-d" },
-    { key: "P", name: "Produktivität", varName: "--cat-p" }
+    { key: "D", name: "Lieferung",  varName: "--cat-d" }
   ];
   var PHASES = [
     { key: "plan",  title: "Plan",  sub: "Problem verstehen, Maßnahme planen" },
@@ -3738,7 +3739,7 @@ window.SFM = (function () {
   ];
   // Huddle-Agenda folgt den SQIDP-Kategorien (fünf Themen, feste Reihenfolge, Minuten je Punkt)
   var AGENDA = [
-    { id: "S", min: 2 }, { id: "Q", min: 3 }, { id: "C", min: 3 }, { id: "D", min: 3 }, { id: "P", min: 4 }
+    { id: "S", min: 2 }, { id: "P", min: 4 }, { id: "Q", min: 3 }, { id: "C", min: 3 }, { id: "D", min: 3 }
   ];
 
   /* ---------- 2. Ausfallarten und Sicherheitszustände ---------- */
@@ -3788,12 +3789,7 @@ window.SFM = (function () {
     } },
     Q: { needsRecord: true, find: function (c) {
       var out = [], rec = c.rec;
-      var plan = numOrNull(rec.geplant), prod = numOrNull(rec.produziert), scrap = numOrNull(rec.ausschuss);
-      if (mengeDeviates(plan, prod)) {
-        var diff = prod - plan;
-        out.push({ key: "menge", title: "Produzierte Menge " + (diff < 0 ? "unter" : "über") + " Plan (" + (diff < 0 ? "−" : "+") + fmtNum(Math.abs(diff), 2) + " t)",
-          detail: "Geplant " + fmtNum(plan, 2) + " t, produziert " + fmtNum(prod, 2) + " t" + (plan > 0 ? " (" + fmtNum(prod / plan * 100, 1) + " % der Planmenge)." : ".") });
-      }
+      var prod = numOrNull(rec.produziert), scrap = numOrNull(rec.ausschuss);
       var rework = numOrNull(rec.nacharbeit);
       if (reworkDeviates(rework)) {
         out.push({ key: "rework", title: "Nacharbeit " + fmtNum(rework, 2) + " t (kein First Pass Yield)",
@@ -3822,8 +3818,14 @@ window.SFM = (function () {
       return out;
     } },
     P: { needsRecord: true, find: function (c) {
-      // Jede ungeplante Ausfallart mit mehr als 0 h ist eine eigene, zwingende Abweichung
+      // Menge ungleich Plan und jede ungeplante Ausfallart mit mehr als 0 h sind eigene, zwingende Abweichungen
       var out = [], rec = c.rec, m = c.m;
+      var plan = numOrNull(rec.geplant), prod = numOrNull(rec.produziert);
+      if (mengeDeviates(plan, prod)) {
+        var diff = prod - plan;
+        out.push({ key: "menge", title: "Produzierte Menge " + (diff < 0 ? "unter" : "über") + " Plan (" + (diff < 0 ? "−" : "+") + fmtNum(Math.abs(diff), 2) + " t)",
+          detail: "Geplant " + fmtNum(plan, 2) + " t, produziert " + fmtNum(prod, 2) + " t" + (plan > 0 ? " (" + fmtNum(prod / plan * 100, 1) + " % der Planmenge)." : ".") });
+      }
       var ctx = " Geplante Ausfälle an diesem Tag: " + (outageTotal(rec, "G") != null ? fmtNum(outageTotal(rec, "G"), 1) + " h" : "–") +
         (m.verf != null ? " · Verfügbarkeit " + fmtNum(m.verf, 1) + " %" : "") + ".";
       if (outageHasSubs(rec, "U")) {
@@ -3867,11 +3869,12 @@ window.SFM = (function () {
   var DEV_SUBS = {
     S: [{ k: "near", label: "Beinahe-Unfall" }, { k: "nonrep", label: "Nicht meldepflichtiger Unfall" },
         { k: "rep", label: "Meldepflichtiger Unfall" }, { k: "other", label: "Sonstige" }],
-    Q: [{ k: "menge", label: "Menge ungleich Plan" }, { k: "rework", label: "Nacharbeit (kein FPY)" },
+    Q: [{ k: "rework", label: "Nacharbeit (kein FPY)" },
         { k: "scrap", label: "Ausschuss (Absandung / Kreislauf)" }, { k: "other", label: "Sonstige" }],
     C: [{ k: "inv", label: "Über Grenzwert" }, { k: "other", label: "Sonstige" }],
     D: [{ k: "otd", label: "Termintreue / Lieferverzug" }, { k: "other", label: "Sonstige" }],
-    P: [{ k: "U_pers", group: "Ungeplant", label: "Personell" }, { k: "U_orga", group: "Ungeplant", label: "Organisatorisch" },
+    P: [{ k: "menge", label: "Menge ungleich Plan" },
+        { k: "U_pers", group: "Ungeplant", label: "Personell" }, { k: "U_orga", group: "Ungeplant", label: "Organisatorisch" },
         { k: "U_tech", group: "Ungeplant", label: "Technisch" }, { k: "U_ruest", group: "Ungeplant", label: "Rüsten / Handhabung" },
         { k: "U_total", group: "Ungeplant", label: "Nicht aufgeteilt", auto: true },
         { k: "G_pers", group: "Geplant", label: "Personell" }, { k: "G_orga", group: "Geplant", label: "Organisatorisch" },
@@ -5394,7 +5397,7 @@ window.SFM = (function () {
   /* SQIDP-Board „gelb = in Toleranz“: Eine Abweichung bei Qualität oder Produktivität, die nur aus Werten
      innerhalb der Ampel-Grenzwerte besteht (Ausschuss bis zur Toleranz bzw. ungeplante Ausfälle bis zum
      Grenzwert). Sie bleibt eine Abweichung (begründungspflichtig), wird aber gelb gezeigt und eigens gezählt.
-     Mengenabweichung, Nacharbeit oder von Hand erfasste Abweichungen machen den Tag weiter rot.
+     Mengenabweichung (Produktivität), Nacharbeit oder von Hand erfasste Abweichungen machen den Tag weiter rot.
      Wird nicht gespeichert, sondern aus Tageswerten und Grenzwerten berechnet. */
   function dayInTolerance(catKey, iso) {
     if (catKey !== "Q" && catKey !== "P") return false;
@@ -5408,9 +5411,10 @@ window.SFM = (function () {
     if (otherDev) return false;
     if (catKey === "Q") {
       var prod = numOrNull(rec.produziert);
-      if (mengeDeviates(numOrNull(rec.geplant), prod) || reworkDeviates(numOrNull(rec.nacharbeit))) return false;
+      if (reworkDeviates(numOrNull(rec.nacharbeit))) return false;
       return scrapState(numOrNull(rec.ausschuss), prod) === "warn";
     }
+    if (mengeDeviates(numOrNull(rec.geplant), numOrNull(rec.produziert))) return false;
     return outageState(valueOf("ausfall", rec), 1) === "warn";
   }
   // Farbe einer Board-Zelle: "ok" | "tol" | "nok" | null (v = gespeicherter Status)
@@ -7398,7 +7402,7 @@ window.SFM = (function () {
   function trkQty(cat, key, rec) {
     if (!rec) return null;
     var n = function (k) { return numOrNull(rec[k]); };
-    if (cat === "Q" && key === "menge") return { v: Math.round((n("produziert") - n("geplant")) * 100) / 100, u: "t" };
+    if (cat === "P" && key === "menge") return { v: Math.round((n("produziert") - n("geplant")) * 100) / 100, u: "t" };
     if (cat === "Q" && key === "rework") return { v: n("nacharbeit"), u: "t" };
     if (cat === "Q" && key === "scrap") return { v: n("ausschuss"), u: "t" };
     if (cat === "C" && key === "inv") return { v: Math.round((n("inventory") - n("inventoryGrenzwert")) * 100) / 100, u: "t" };
@@ -8222,7 +8226,7 @@ window.SFM = (function () {
   }
 
   /* ---------- Geführter Huddle: Fortschrittsleiste ---------- */
-  // Schritte: 1 Kennzahlen erfassen, dann die Agenda-Punkte in ihrer Reihenfolge (S Q I D P).
+  // Schritte: 1 Kennzahlen erfassen, dann die Agenda-Punkte in ihrer Reihenfolge (S P Q I D).
   // onPick = null zeigt die Leiste nur an (z. B. im Kennzahlen-Popup, solange noch ungespeichert).
   function wizardSteps() {
     var iso = selectedHuddleIso, rec = dailyRecord(iso);
@@ -8308,8 +8312,6 @@ window.SFM = (function () {
   function agendaFieldGroups(cat) {
     var n = agNum;
     if (cat === "Q") return [{ fields: [
-      { key: "geplant", label: "Geplante Menge", unit: "t", step: "0.01" },
-      { key: "produziert", label: "Produzierte Menge", unit: "t", step: "0.01", flag: function (r) { return mengeDeviates(n(r, "geplant"), n(r, "produziert")); } },
       { key: "nacharbeit", label: "Mit Nacharbeit verwendbar", unit: "t", step: "0.01", flag: function (r) { return reworkDeviates(n(r, "nacharbeit")); } },
       { key: "ausschuss", label: "Ausschuss (Absandung / Kreislauf)", unit: "t", step: "0.01", flag: function (r) { return scrapDeviates(n(r, "ausschuss")); } }] }];
     if (cat === "C") return [{ fields: [
@@ -8319,13 +8321,16 @@ window.SFM = (function () {
       { key: "auftraegeFaellig", label: "Aufträge fällig", unit: "Stk.", step: "1" },
       { key: "auftraegePuenktlich", label: "Aufträge pünktlich geliefert", unit: "Stk.", step: "1", flag: function (r) { return ordersDeviate(n(r, "auftraegeFaellig"), n(r, "auftraegePuenktlich")); } },
       { key: "faktoriert", label: "Fakturierte Menge", unit: "t", step: "0.01" }] }];
-    if (cat === "P") return [["U", "Ungeplante Produktionsausfälle"], ["G", "Geplante Produktionsausfälle"]].map(function (x) {
+    if (cat === "P") return [{ title: "Menge", fields: [
+      { key: "geplant", label: "Geplante Menge", unit: "t", step: "0.01" },
+      { key: "produziert", label: "Produzierte Menge", unit: "t", step: "0.01", flag: function (r) { return mengeDeviates(n(r, "geplant"), n(r, "produziert")); } }] }]
+      .concat([["U", "Ungeplante Produktionsausfälle"], ["G", "Geplante Produktionsausfälle"]].map(function (x) {
       return { title: x[1], g: x[0], fields: OUTAGE_KINDS.map(function (o) {
         var key = outageKey(x[0], o.k);
         return { key: key, label: o.label, unit: "h", step: "0.1", max: 24,
           flag: x[0] === "U" ? function (r) { return outageDeviates(n(r, key)); } : null };
       }) };
-    });
+    }));
     return [];
   }
   // Berechnete Werte unter den Eingaben (nur Anzeige)
@@ -8718,13 +8723,13 @@ window.SFM = (function () {
   // Welcher Agenda-Punkt hängt an welchem Tageswert? Ändert sich ein Wert, muss der Punkt
   // erneut besprochen werden — auch an einem bereits vollständigen (grünen) Tag.
   var FIELD_CATS = {
-    geplant: "Q", produziert: "Q", nacharbeit: "Q", ausschuss: "Q",
-    inventory: "C", inventoryGrenzwert: "C",
-    auftraegeFaellig: "D", auftraegePuenktlich: "D", faktoriert: "D"
+    geplant: ["P"], produziert: ["P", "Q"], nacharbeit: ["Q"], ausschuss: ["Q"],
+    inventory: ["C"], inventoryGrenzwert: ["C"],
+    auftraegeFaellig: ["D"], auftraegePuenktlich: ["D"], faktoriert: ["D"]
   };
-  function fieldCat(key) {
+  function fieldCats(key) {
     if (FIELD_CATS[key]) return FIELD_CATS[key];
-    return /^(ausfall|personalausfall)/.test(key) ? "P" : null;
+    return /^(ausfall|personalausfall)/.test(key) ? ["P"] : [];
   }
   function reopenAgenda(iso, cats) {
     var h = state.huddleLog && state.huddleLog[iso];
@@ -8741,10 +8746,9 @@ window.SFM = (function () {
     var cats = [];
     var keys = Object.keys(oldRec || {}).concat(Object.keys(newRec || {}));
     keys.forEach(function (k) {
-      var c = fieldCat(k);
-      if (!c || cats.indexOf(c) !== -1) return;
       var a = oldRec ? numOrNull(oldRec[k]) : null, b = newRec ? numOrNull(newRec[k]) : null;
-      if (a !== b) cats.push(c);
+      if (a === b) return;
+      fieldCats(k).forEach(function (c) { if (cats.indexOf(c) === -1) cats.push(c); });
     });
     return cats;
   }
@@ -8752,7 +8756,7 @@ window.SFM = (function () {
     if (!can("edit")) return;
     var rec = state.dailyData[iso];
     if (!rec) rec = state.dailyData[iso] = emptyDailyRecord();
-    if (numOrNull(rec[key]) !== numOrNull(raw)) reopenAgenda(iso, [fieldCat(key)]);
+    if (numOrNull(rec[key]) !== numOrNull(raw)) reopenAgenda(iso, fieldCats(key));
     rec[key] = numOrNull(raw);
     ["U", "G"].forEach(function (g) {
       if (key.indexOf("ausfall" + g + "_") !== 0) return;
@@ -9661,7 +9665,7 @@ window.SFM = (function () {
       "Inventory (t)", "Inventory-Grenzwert (t)",
       "Aufträge fällig", "Aufträge pünktlich geliefert",
       "Verfügbarkeit (%)", "Leistung (%)", "Qualität (%)", "OEE (%)", "First Pass Yield (%)", "Termintreue (%)",
-      "S", "Q", "I", "D", "P"
+      "S", "P", "Q", "I", "D"
     ]];
     isos.forEach(function (iso) {
       var rec = state.dailyData[iso] || {};
@@ -9691,7 +9695,7 @@ window.SFM = (function () {
         m.oee != null ? fmtNum(m.oee, 1) : "",
         m.fpy != null ? fmtNum(m.fpy, 1) : "",
         m.otd != null ? fmtNum(m.otd, 1) : "",
-        stAt("S"), stAt("Q"), stAt("C"), stAt("D"), stAt("P")
+        stAt("S"), stAt("P"), stAt("Q"), stAt("C"), stAt("D")
       ]);
     });
     csvDownload(rows, "dashboard-kennzahlen-" + todayStamp() + ".csv");
@@ -9758,6 +9762,8 @@ window.SFM = (function () {
     if (!state.dailyData || typeof state.dailyData !== "object") state.dailyData = {};
     if (!state.huddleLog || typeof state.huddleLog !== "object") state.huddleLog = {};
     if (!state.plan || typeof state.plan !== "object") state.plan = {};
+    if (!state.reasons || typeof state.reasons !== "object") state.reasons = {};
+    migrateMengeToP();
     save();
     if (Array.isArray(obj.users) && obj.users.length) saveUsers(obj.users);
     if (obj.settings && typeof obj.settings === "object") {
@@ -10286,9 +10292,47 @@ window.SFM = (function () {
       .then(function () { btn.disabled = false; });
   });
 
+  /* Seit 1.10: Die Mengenabweichung (geplante ≠ produzierte Menge) gehört zu Produktivität statt Qualität.
+     Bestehende Daten werden beim Laden umgestellt — idempotent, damit auch aus alten Sicherungen
+     zurückgeholte Tage passen: Begründung „Tag|Q|menge“ → „Tag|P|menge“, zugehörige Maßnahmen nach P,
+     Board-Zellen Q/P der betroffenen Tage nach den neuen Regeln neu bewertet. Liefert true bei Änderungen. */
+  function migrateMengeToP() {
+    var changed = false, days = {};
+    Object.keys(state.reasons || {}).forEach(function (k) {
+      var parts = k.split("|");
+      if (parts.length !== 3 || parts[1] !== "Q" || parts[2] !== "menge") return;
+      var nk = parts[0] + "|P|menge";
+      if (state.reasons[nk] == null || state.reasons[nk] === "") state.reasons[nk] = state.reasons[k];
+      delete state.reasons[k];
+      days[parts[0]] = 1; changed = true;
+    });
+    (state.deviations || []).forEach(function (d) {
+      if (!d || d.cat !== "Q" || (d.src !== "auto:menge" && d.sub !== "menge")) return;
+      d.cat = "P"; d.sub = "menge";
+      if (d.created || d.due) days[d.created || d.due] = 1;
+      changed = true;
+    });
+    // Tage mit Mengenabweichung, deren Board noch nach der alten Regel steht (Q rot, P nicht rot)
+    Object.keys(state.dailyData || {}).forEach(function (iso) {
+      var rec = state.dailyData[iso];
+      if (!rec || !mengeDeviates(numOrNull(rec.geplant), numOrNull(rec.produziert))) return;
+      var p = parseIso(iso), col = (state.boards || {})[p.y + "-" + (p.m + 1)];
+      if (!col || (col.P && col.P[p.d] === "nok")) return;
+      days[iso] = 1;
+    });
+    Object.keys(days).forEach(function (iso) {
+      if (!dailyRecord(iso)) return;
+      var p = parseIso(iso), data = boardDataFor(p.y, p.m);
+      var before = data.Q[p.d] + "/" + data.P[p.d];
+      syncAgendaStatus("Q", iso); syncAgendaStatus("P", iso);
+      if (data.Q[p.d] + "/" + data.P[p.d] !== before) changed = true;
+    });
+    return changed;
+  }
   // Nach Änderungen von einem anderen Gerät: Daten neu einlesen und alles zeichnen
   function reloadFromStore() {
     state = loadState();
+    if (migrateMengeToP() && can("edit")) save();
     settings = loadSettings();
     applySettings();
     applyPermissions();
@@ -10937,7 +10981,7 @@ window.SFM = (function () {
   var DOCS = [
     /* ===== Grundlagen ===== */
     { id: "ueberblick", group: "Grundlagen", title: "Überblick: So arbeitet das Board",
-      intro: "Das Shopfloor Board ist das digitale Board einer Linie. Es bündelt die täglichen Kennzahlen, den SQIDP-Status (Sicherheit, Qualität, Inventory, Lieferung, Produktivität), die Abweichungen mit ihren Maßnahmen und die tägliche Runde am Board — den Daily Huddle.",
+      intro: "Das Shopfloor Board ist das digitale Board einer Linie. Es bündelt die täglichen Kennzahlen, den SQIDP-Status (Sicherheit, Produktivität, Qualität, Inventory, Lieferung), die Abweichungen mit ihren Maßnahmen und die tägliche Runde am Board — den Daily Huddle.",
       flow: ["Daily Huddle", "Werte erfassen", "Abweichungen begründen", "Maßnahmen (PDCA)", "Tagesbericht", "Auswertung"],
       sections: [
         { h: "Der tägliche Regelkreis",
@@ -10949,7 +10993,7 @@ window.SFM = (function () {
             "<b>SQIDP-Board</b> — der Monatskalender: je Tag und Kategorie grün (in Ordnung) oder rot (Abweichung).",
             "<b>Maßnahmen</b> — alle Maßnahmen zu Abweichungen im PDCA-Ablauf; die Zahl am Symbol zeigt die offenen, rot heißt: etwas ist überfällig.",
             "<b>Abweichungs-Tracking</b> — alle Abweichungen eines Zeitraums mit Filtern und Summen.",
-            "<b>Daily Huddle</b> — die tägliche Runde: Kennzahlen erfassen und die Agenda S, Q, I, D, P durchgehen.",
+            "<b>Daily Huddle</b> — die tägliche Runde: Kennzahlen erfassen und die Agenda S, P, Q, I, D durchgehen.",
             "<b>Tagesbericht</b> — Zusammenfassung eines Tages zum Versenden oder als PDF.",
             "<b>Anwenderdoku</b> und <b>Einstellungen</b> — diese Hilfe, Stammdaten, Benutzer und Systemeinstellungen."
           ] },
@@ -11003,7 +11047,7 @@ window.SFM = (function () {
     /* ===== Täglicher Ablauf ===== */
     { id: "huddle", group: "Täglicher Ablauf", title: "Daily Huddle — der Ablauf",
       intro: "Der Daily Huddle ist die tägliche Runde am Board. Das Board führt Schritt für Schritt durch: erst die Kennzahlen, dann die Agenda-Punkte Sicherheit, Qualität, Inventory, Lieferung und Produktivität.",
-      flow: ["Tag wählen", "Kennzahlen", "S", "Q", "I", "D", "P", "Huddle beenden"],
+      flow: ["Tag wählen", "Kennzahlen", "S", "P", "Q", "I", "D", "Huddle beenden"],
       sections: [
         { h: "1. Tag wählen", img: "huddle-kalender", cap: "Huddle-Kalender: grün = vollständig, orange = unvollständig",
           p: "Im Bereich „Daily Huddle“ den Tag anklicken — üblicherweise den Vortag oder heute. Grüne Tage sind vollständig besprochen, orange Tage haben noch offene Punkte, helle Tage noch keinen Eintrag. Revisionstage tragen ein kleines „R“. Zukünftige Tage sind gesperrt." },
@@ -11014,11 +11058,11 @@ window.SFM = (function () {
             ["Speichern", "Speichert und bleibt im Fenster."],
             ["Revision", "Für Tage ohne Produktion — siehe „Revisionstag“."]
           ] },
-        { h: "3. Agenda S → Q → I → D → P", img: "huddle-agenda", cap: "Agenda-Punkt Qualität: Werte links, erkannte Abweichungen rechts",
-          p: "Jeder Agenda-Punkt zeigt links die zugehörigen Tageswerte (direkt änderbar) und rechts die daraus erkannten Abweichungen. Jede Abweichung braucht eine Begründung; erst dann lässt sich der Punkt „Als besprochen markieren“. „Weiter ›“ führt zum nächsten Punkt, ein Klick auf die Schrittleiste springt direkt.",
+        { h: "3. Agenda S → P → Q → I → D", img: "huddle-agenda", cap: "Agenda-Punkt Qualität: Werte links, erkannte Abweichungen rechts",
+          p: "Produktivität kommt direkt nach Sicherheit: Dort stehen geplante und produzierte Menge sowie die Ausfälle. Jeder Agenda-Punkt zeigt links die zugehörigen Tageswerte (direkt änderbar) und rechts die daraus erkannten Abweichungen. Jede Abweichung braucht eine Begründung; erst dann lässt sich der Punkt „Als besprochen markieren“. „Weiter ›“ führt zum nächsten Punkt, ein Klick auf die Schrittleiste springt direkt.",
           note: "Die Minutenangaben an den Agenda-Punkten (z. B. 3 min) sind Richtwerte, damit der Huddle in der geplanten Zeit bleibt." },
         { h: "4. Huddle beenden", img: "huddle-runde", cap: "Huddle-Ansicht: Timer, Agenda mit Status und Themen aus Abweichungen",
-          p: "Beim letzten Punkt (Produktivität) schließt „Huddle beenden ✓“ den Huddle ab. Hinter den Fenstern liegt die Huddle-Ansicht mit großem Timer (Start, Pause, Zurücksetzen), der Agenda und den offenen Themen aus Abweichungen. „Huddle ENDE“ beendet die Runde und wechselt ins Dashboard — sind noch nicht alle Punkte besprochen, fragt das Board vorher nach.",
+          p: "Beim letzten Punkt (Lieferung) schließt „Huddle beenden ✓“ den Huddle ab. Hinter den Fenstern liegt die Huddle-Ansicht mit großem Timer (Start, Pause, Zurücksetzen), der Agenda und den offenen Themen aus Abweichungen. „Huddle ENDE“ beendet die Runde und wechselt ins Dashboard — sind noch nicht alle Punkte besprochen, fragt das Board vorher nach.",
           steps: [
             ["Agenda-Status lesen", "„i. O.“ = keine Abweichung, „1 Abweichung“ = erkannt, „Begründung fehlt“ = noch zu begründen, grüner Haken = besprochen."],
             ["Einzelne Punkte nacharbeiten", "Ein Klick auf eine Agenda-Karte öffnet den Punkt erneut — auch für frühere Tage."]
@@ -11037,7 +11081,7 @@ window.SFM = (function () {
           "<b>Ungeplant</b> über 0 h ist immer eine Abweichung. <b>Geplant</b> ist keine Abweichung, muss aber begründet werden."
         ] },
         { h: "Reiter „Produktion“", img: "huddle-produktion", cap: "Mengen des Tages", list: [
-          "<b>Geplante Menge</b> und <b>produzierte Menge</b> in Tonnen — weichen sie voneinander ab, ist das eine Qualitäts-Abweichung (unter oder über Plan).",
+          "<b>Geplante Menge</b> und <b>produzierte Menge</b> in Tonnen — weichen sie voneinander ab, ist das eine Abweichung bei Produktivität (unter oder über Plan).",
           "<b>Mit Nacharbeit verwendbar</b> — gut, aber nicht im ersten Durchlauf (zählt nicht zum First Pass Yield).",
           "<b>Ausschuss</b> — nicht verwendbar (Absandung / Kreislaufmaterial)."
         ] },
@@ -11120,7 +11164,7 @@ window.SFM = (function () {
         ] },
         { h: "Maßnahme anlegen", img: "abweichung", cap: "Maßnahme bearbeiten", small: true, steps: [
           ["Neu", "„+ Neue Maßnahme“ (oder Taste N) — oder im Huddle bei einer erkannten Abweichung „Maßnahme anlegen“."],
-          ["Angaben", "Titel, Kategorie (S, Q, I, D, P), Art, PDCA-Phase, Fällig am, Verantwortlich und Begründung / Beschreibung (Pflicht)."],
+          ["Angaben", "Titel, Kategorie (S, P, Q, I, D), Art, PDCA-Phase, Fällig am, Verantwortlich und Begründung / Beschreibung (Pflicht)."],
           ["5-Why-Analyse", "Aufklappen und so lange „Warum?“ fragen, bis die eigentliche Ursache statt des Symptoms gefunden ist."]
         ] },
         { h: "Verfolgen", steps: [
@@ -11211,7 +11255,7 @@ window.SFM = (function () {
         { h: "Lesen", img: "sqidp-board", cap: "SQIDP-Board mit Monatsbilanz", list: [
           "<b>Grün ✓</b> — Punkt im Huddle ohne Abweichung besprochen.",
           "<b>Gelb !</b> — Abweichung in Toleranz (nur Qualität und Produktivität): Ausschuss höchstens bis zur Toleranz bzw. ungeplante Ausfälle höchstens bis zum Grenzwert aus den Stammdaten, sonst nichts. Bleibt eine Abweichung mit Begründung.",
-          "<b>Rot !</b> — mindestens eine Abweichung an diesem Tag (über dem Grenzwert, Mengenabweichung, Nacharbeit oder von Hand erfasst).",
+          "<b>Rot !</b> — mindestens eine Abweichung an diesem Tag (über dem Grenzwert, Menge ungleich Plan bei Produktivität, Nacharbeit oder von Hand erfasst).",
           "<b>Hell</b> — noch offen bzw. Tag liegt in der Zukunft.",
           "Oben die Monatsbilanz je Kategorie: grün, gelb und rot gezählt. Die Grünquote ist der Anteil grüner Tage an allen bewerteten Tagen — gelbe Tage zählen also nicht als grün. Dieselbe Zählung zeigt die Monatsbilanz im Dashboard, im TV-Modus und im Monatsbericht."
         ] },
@@ -11265,10 +11309,10 @@ window.SFM = (function () {
       sections: [
         { h: "Regeln je Kategorie", steps: [
           ["S — Sicherheit", "Beinahe-Unfall, Nicht meldepflichtiger Unfall und Meldepflichtiger Unfall. „Kein Unfall“ ist keine Abweichung."],
-          ["Q — Qualität", "Produzierte Menge ungleich geplanter Menge (unter oder über Plan), jede Nacharbeit und jeder Ausschuss größer als 0."],
+          ["P — Produktivität", "Produzierte Menge ungleich geplanter Menge (unter oder über Plan). Jede ungeplante Ausfallart (Personen, Technik, Organisation, Rüst- und Handhabungszeiten) über 0 Stunden ist eine eigene Abweichung."],
+          ["Q — Qualität", "Jede Nacharbeit und jeder Ausschuss größer als 0."],
           ["I — Inventory", "Inventory größer als der Inventory-Grenzwert des Tages."],
-          ["D — Lieferung", "Weniger Aufträge pünktlich geliefert als fällig."],
-          ["P — Produktivität", "Jede ungeplante Ausfallart (Personen, Technik, Organisation, Rüst- und Handhabungszeiten) über 0 Stunden ist eine eigene Abweichung."]
+          ["D — Lieferung", "Weniger Aufträge pünktlich geliefert als fällig."]
         ] },
         { h: "Keine Abweichung, aber begründungspflichtig", p: "Geplante Ausfallarten über 0 Stunden. Sie färben das Board nicht rot, brauchen im Huddle unter Produktivität aber eine Begründung, bevor der Punkt als besprochen gilt." }
       ],
@@ -12678,6 +12722,8 @@ window.SFM = (function () {
     try { again = sessionStorage.getItem(TV_RESUME_KEY) === "1"; sessionStorage.removeItem(TV_RESUME_KEY); } catch (e) {}
     if (again && currentUser) enterTv();
   })();
+
+  if (migrateMengeToP() && currentUser && can("edit")) save();
 
   /* ---------- Init ---------- */
   var WEEKDAYS = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];

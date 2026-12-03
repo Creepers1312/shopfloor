@@ -9,6 +9,16 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Menge gehört jetzt zu Produktivität.** Weichen geplante und produzierte Menge voneinander ab, ist das eine
+  Abweichung bei **Produktivität** statt bei Qualität. Im Huddle stehen beide Mengen im Punkt Produktivität;
+  Qualität bewertet nur noch Nacharbeit und Ausschuss.
+- **Neue Reihenfolge S → P → Q → I → D** überall: Huddle-Agenda, SQIDP-Board, Monatsbilanz, TV-Modus,
+  Tagesbericht, Exporte und Monatsbericht. Produktivität (Mengen und Ausfälle) wird damit vor Qualität besprochen.
+- Bestehende Tage werden beim ersten Öffnen durch ein Konto mit Bearbeitungsrecht automatisch umgestellt:
+  Begründungen und Maßnahmen zur Mengenabweichung wandern zu Produktivität, die Board-Felder Qualität und
+  Produktivität dieser Tage werden nach der neuen Regel bewertet.
+
 ### Behoben
 - **Revisionstage verschwanden aus den Diagrammen,** wenn der Tag danach noch einmal über das normale
   Kennzahlen-Fenster gespeichert wurde (z. B. um den Bestand zu korrigieren). Der Tag bleibt jetzt Revisionstag,
