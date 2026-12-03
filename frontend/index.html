@@ -4834,20 +4834,22 @@ window.SFM = (function () {
       }
     }
     if (labels && labels.length > 1 && labels[0]) {
+      // Jeder Revisionstag bekommt eine Fläche: mit Wert um seinen Punkt (halber Abstand zu den Nachbarn),
+      // ohne Wert die ganze Lücke zwischen den Nachbarpunkten. Aneinandergrenzende Flächen werden zu einem
+      // Balken zusammengefasst (eine Beschriftung je Revisionszeitraum).
       var stepS = n > 1 ? (w - padL - padR) / (n - 1) : (w - padL - padR), rbands = [];
       for (var dtR = dateOnly(labels[0]), endR = dateOnly(labels[n - 1]); dtR <= endR; dtR.setDate(dtR.getDate() + 1)) {
         var isoR = isoOf(dtR), kR = revisionMark(isoR);
         if (!kR) continue;
-        var at = labels.indexOf(isoR), posR;
-        if (at >= 0) posR = px(at);
-        else { var k2 = 0; while (k2 < n - 1 && labels[k2 + 1] < isoR) k2++; posR = (px(k2) + px(k2 + 1)) / 2; }
+        var at = labels.indexOf(isoR), x0R, x1R;
+        if (at >= 0) { x0R = px(at) - stepS / 2; x1R = px(at) + stepS / 2; }
+        else { var k2 = 0; while (k2 < n - 1 && labels[k2 + 1] < isoR) k2++; x0R = px(k2); x1R = px(Math.min(n - 1, k2 + 1)); }
+        x0R = Math.max(padL, x0R); x1R = Math.min(w - padR, x1R);
         var last = rbands[rbands.length - 1];
-        if (last && Math.abs(last.pos - posR) < 0.5) { last.to = isoR; continue; }
-        rbands.push({ pos: posR, kind: kR, from: isoR, to: isoR });
+        if (last && last.kind === kR && x0R <= last.x1 + 0.5) { last.x1 = Math.max(last.x1, x1R); last.to = isoR; continue; }
+        rbands.push({ kind: kR, from: isoR, to: isoR, x0: x0R, x1: x1R });
       }
-      svg += revisionBandsSvg(rbands.map(function (b) {
-        return { kind: b.kind, from: b.from, to: b.to, x0: Math.max(padL, b.pos - stepS * 0.35), x1: Math.min(w - padR, b.pos + stepS * 0.35) };
-      }), padT, h - padB, h < 80);
+      svg += revisionBandsSvg(rbands, padT, h - padB, h < 80);
     }
     svg += '<line x1="' + padL + '" y1="' + (h - padB) + '" x2="' + (w - padR) + '" y2="' + (h - padB) + '" stroke="var(--muted)" stroke-width="1" opacity="0.5"></line>';
     if (target != null) {

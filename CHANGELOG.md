@@ -12,6 +12,9 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 ### Behoben
 - **SQIDP-Board:** Dunkelgrüne („über Plan“) und gelbe („in Toleranz“) Felder an Samstagen und Sonntagen wurden
   dunkelgrau statt in ihrer Farbe angezeigt.
+- **Revisionstage in den Kennzahl-Karten** (First Pass Yield, Termintreue): Mehrere Revisionstage hintereinander
+  erscheinen jetzt als ein durchgehender grauer Balken mit einer Beschriftung statt als viele schmale Streifen mit
+  je einem „R“. Tage ohne Wert füllen die Lücke zwischen den Nachbarpunkten.
 
 ## [1.10.0] – 2026-12-03
 
