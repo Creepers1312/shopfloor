@@ -9,6 +9,17 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **Neue Version wird automatisch erkannt.** Nach einem Update (`./deploy.sh`, neu gebaute Container) merken offene
+  Seiten – Huddle-PC, TV, Tablets – innerhalb weniger Minuten, dass eine neue Fassung installiert ist. Es erscheint
+  der Hinweis „Neue Version installiert“ mit „Jetzt neu laden“. Der TV-Modus lädt sofort selbst neu; sonst wird
+  automatisch neu geladen, wenn der Tab wieder in den Vordergrund kommt oder 10 Minuten niemand etwas getan hat –
+  aber nie, solange ein Fenster offen ist oder noch gespeichert wird. Strg+F5 ist danach nicht mehr nötig
+  (einmalig noch nach diesem Update).
+
+### Geändert
+- Bilder der Anwenderdoku werden nur noch eine Stunde zwischengespeichert, damit neue Bilder nach Updates ankommen.
+
 ## [1.8.0] – 2026-12-03
 
 ### Neu
