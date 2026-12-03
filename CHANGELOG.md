@@ -9,6 +9,13 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **SQIDP-Board: Gelb = Abweichung in Toleranz.** Liegt bei Qualität nur Ausschuss innerhalb der Toleranz bzw. bei
+  Produktivität nur ungeplante Ausfälle innerhalb des Grenzwerts vor (Stammdaten → Grenzwerte), ist die Zelle gelb
+  statt rot. Die Monatsbilanz im Board und im Dashboard zählt grün · gelb · rot; die Grünquote bleibt der Anteil
+  grüner Tage. Auch TV-Modus, Tagesbericht, CSV-Export und Monatsbericht zeigen „in Toleranz“. Gelbe Tage bleiben
+  Abweichungen mit Begründungspflicht; Mengenabweichung, Nacharbeit oder von Hand erfasste Abweichungen bleiben rot.
+
 ## [1.7.0] – 2026-11-30
 
 ### Neu

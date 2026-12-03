@@ -115,13 +115,35 @@ function compute(state, settings, y, m, now = new Date()) {
   };
   const prevY = m === 0 ? y - 1 : y, prevM = m === 0 ? 11 : m - 1;
 
-  // SQIDP-Board: grüne/rote Tage je Kategorie
+  // SQIDP-Board: grüne/gelbe/rote Tage je Kategorie. Gelb = Abweichung nur aus Werten innerhalb der
+  // Ampel-Grenzwerte (wie dayInTolerance in der Oberfläche); Grünquote = grün ÷ alle bewerteten Tage.
   const board = (state.boards || {})[`${y}-${m + 1}`] || {};
+  const devList = Array.isArray(state.deviations) ? state.deviations.filter(Boolean) : [];
+  const inTolerance = (cat, iso) => {
+    if (cat !== "Q" && cat !== "P") return false;
+    const rec = daily[iso];
+    if (!rec || typeof rec !== "object" || rec.revision) return false;
+    const okSrc = cat === "Q" ? (k) => k === "scrap" : (k) => /^out-/.test(k);
+    const autoKey = (d) => { const mm = /^auto:(.+)$/.exec(String(d.src || "")); return mm ? mm[1] : null; };
+    if (devList.some((d) => d.cat === cat && (d.created || d.due) === iso && !(autoKey(d) && okSrc(autoKey(d))))) return false;
+    if (cat === "Q") {
+      const plan = num(rec.geplant), prod = num(rec.produziert), rework = num(rec.nacharbeit), sc = num(rec.ausschuss);
+      if (plan != null && prod != null && Math.abs(prod - plan) > 0.004) return false;   // MENGE_TOLERANZ
+      if (rework != null && rework > 0) return false;
+      return sc != null && sc > 0 && prod > 0 && sc * 100 / prod <= limits.scrapPct;
+    }
+    const h = outageTotal(rec, "U");
+    return h != null && h > 0 && h <= limits.outageHours;
+  };
   const sqidp = CATS.map((c) => {
     const col = board[c.key] || {};
-    let ok = 0, nok = 0;
-    for (let d = 1; d <= n; d++) { if (col[d] === "ok") ok++; else if (col[d] === "nok") nok++; }
-    return { key: c.key, letter: c.letter, name: c.name, ok, nok, rate: ok + nok ? Math.round(ok * 100 / (ok + nok)) : null };
+    let ok = 0, tol = 0, nok = 0;
+    for (let d = 1; d <= n; d++) {
+      if (col[d] === "ok") ok++;
+      else if (col[d] === "nok") { if (inTolerance(c.key, isos[d - 1])) tol++; else nok++; }
+    }
+    const rated = ok + tol + nok;
+    return { key: c.key, letter: c.letter, name: c.name, ok, tol, nok, rate: rated ? Math.round(ok * 100 / rated) : null };
   });
 
   // Produktion und Ausfälle
@@ -218,12 +240,13 @@ function render(r, { lineName, url } = {}) {
   const outCol = o.unplannedAvg == null || o.unplannedAvg <= 0 ? null : o.unplannedAvg > r.limits.outageHours ? col.bad : col.warn;
 
   const sqidpTable = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${C.line};border-radius:8px;">
-    <tr>${["Kategorie", "grün", "rot", "Grünquote"].map((t, i) => `<td ${i ? 'align="right"' : ""} style="padding:8px 12px;font:600 12px/1.3 ${F};color:${C.muted};background:#f9fafb;">${t}</td>`).join("")}</tr>
+    <tr>${["Kategorie", "grün", "gelb", "rot", "Grünquote"].map((t, i) => `<td ${i ? 'align="right"' : ""} style="padding:8px 12px;font:600 12px/1.3 ${F};color:${C.muted};background:#f9fafb;">${t}</td>`).join("")}</tr>
     ${r.sqidp.map((c) => {
       const s2 = c.rate == null ? "none" : c.rate >= 80 ? "ok" : c.rate >= 60 ? "warn" : "bad";
       return `<tr>
         <td style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${C.ink};"><b>${c.letter}</b> · ${e(c.name)}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.ok};">${c.ok}</td>
+        <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.warn};">${c.key === "Q" || c.key === "P" ? c.tol : "–"}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:13px/1.4 ${F};color:${col.bad};">${c.nok}</td>
         <td align="right" style="padding:8px 12px;border-top:1px solid ${C.line};font:700 13px/1.4 ${F};color:${col[s2]};">${c.rate == null ? "–" : c.rate + " %"}</td></tr>`;
     }).join("")}
