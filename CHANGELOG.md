@@ -9,6 +9,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.8.0] – 2026-12-03
+
 ### Neu
 - **SQIDP-Board: Gelb = Abweichung in Toleranz.** Liegt bei Qualität nur Ausschuss innerhalb der Toleranz bzw. bei
   Produktivität nur ungeplante Ausfälle innerhalb des Grenzwerts vor (Stammdaten → Grenzwerte), ist die Zelle gelb
@@ -218,7 +220,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Creepers1312/shopfloor/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Creepers1312/shopfloor/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Creepers1312/shopfloor/compare/v1.4.0...v1.5.0
