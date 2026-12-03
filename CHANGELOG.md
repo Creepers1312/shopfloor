@@ -9,6 +9,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.11.0] – 2026-12-03
+
 ### Neu
 - **Mengen-Toleranz:** In den Stammdaten (Karte „Grenzwerte (Ampel)“) lässt sich einstellen, wie viel Prozent die
   produzierte Menge unter der geplanten liegen darf. Innerhalb der Toleranz ist der Tag in der Produktivität gelb
@@ -278,7 +280,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...v1.8.0
