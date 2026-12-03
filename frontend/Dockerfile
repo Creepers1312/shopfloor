@@ -11,7 +11,7 @@ RUN ID="$(sha256sum index.html | cut -c1-16)" \
  && node csp-hashes.js index.html shopfloor-csp.conf
 
 # Stufe 2: Nginx ohne Root-Rechte — läuft als Benutzer "nginx" und lauscht deshalb auf Port 8080
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY shopfloor-proxy.conf /etc/nginx/shopfloor-proxy.conf
