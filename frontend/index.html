@@ -7084,7 +7084,7 @@ window.SFM = (function () {
           var tone = boardTone(c.key, viewY, viewM, day, st);
           var wd = new Date(viewY, viewM, day).getDay();
           var cell = el("button", "cell" + (tone ? " " + tone : "") + (isCur && day === TODAY_D ? " is-today" : "") + (wd === 0 || wd === 6 ? " weekend" : ""));
-          cell.textContent = tone === "ok" ? "✓" : tone === "plus" ? "+" : tone ? "!" : "";
+          cell.textContent = tone === "ok" || tone === "plus" ? "✓" : tone ? "!" : "";
           cell.disabled = isCur && day > TODAY_D;
           cell.setAttribute("aria-label", c.name + ", " + day + ". " + MONTH_NAMES[viewM] + " " + viewY + ": " +
             (tone ? TONE_LABEL[tone] : "offen") + " — Details anzeigen");
@@ -9428,7 +9428,7 @@ window.SFM = (function () {
         if (v) rated++;
         if (v === "ok" || v === "plus") ok++;
         grid.appendChild(el("div", "tv-cell " + (v === "ok" ? "ok" : v === "plus" ? "plus" : v === "tol" ? "tol" : v === "nok" ? "bad" : d2 > TODAY_D ? "future" : "open") + (d2 === TODAY_D ? " today" : ""),
-          v === "ok" ? "✓" : v === "plus" ? "+" : v ? "!" : ""));
+          v === "ok" || v === "plus" ? "✓" : v ? "!" : ""));
       }
       var rate = rated ? Math.round(ok * 100 / rated) : null;
       grid.appendChild(el("div", "tv-grid-rate " + (rate == null ? "" : tvState(rate >= 80, rate >= 60)), rate == null ? "–" : rate + " %"));
@@ -11293,7 +11293,7 @@ window.SFM = (function () {
       sections: [
         { h: "Lesen", img: "sqidp-board", cap: "SQIDP-Board mit Monatsbilanz", list: [
           "<b>Grün ✓</b> — Punkt im Huddle ohne Abweichung besprochen.",
-          "<b>Dunkelgrün +</b> — mehr produziert als geplant (nur Produktivität, sonst keine Abweichung dort). Bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün.",
+          "<b>Dunkelgrün ✓</b> — mehr produziert als geplant (nur Produktivität, sonst keine Abweichung dort). Bleibt eine Abweichung mit Begründung, zählt in der Grünquote aber als grün.",
           "<b>Gelb !</b> — Abweichung in Toleranz (nur Qualität und Produktivität): Ausschuss höchstens bis zur Toleranz bzw. ungeplante Ausfälle höchstens bis zum Grenzwert aus den Stammdaten, sonst nichts. Bleibt eine Abweichung mit Begründung.",
           "<b>Rot !</b> — mindestens eine Abweichung an diesem Tag (über dem Grenzwert, Menge ungleich Plan bei Produktivität, Nacharbeit oder von Hand erfasst).",
           "<b>Hell</b> — noch offen bzw. Tag liegt in der Zukunft.",
