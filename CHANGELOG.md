@@ -9,6 +9,11 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+### Behoben
+- **Diagramme:** Auf breiten Bildschirmen (ab 1900 Pixel Breite) erschien das Popup beim Zeigen auf einen Tag weit
+  entfernt von der Maus — je weiter rechts bzw. unten, desto weiter weg. Es steht jetzt wieder direkt daneben.
+  Dasselbe galt für die Namen der Reiter in der Kopfzeile.
+
 ## [1.11.0] – 2026-12-03
 
 ### Neu

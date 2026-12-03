@@ -116,6 +116,9 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   `h`/`p`/`list`/`steps`/`note`/`img`, `tip`) — bei neuen Funktionen mitpflegen. Bilder liegen als WebP in
   `frontend/docs/` (im Image über Dockerfile + `.dockerignore`), neu erzeugen mit `node tools/doku-screenshots.js`.
 - Kopfzeile: Speicherstatus nur bei Problemen; Datum → heutiger Huddle.
+- **CSS-`zoom` am `body`** ab 1900/2400/3200 px Breite (1.1/1.35/1.75): Popups mit `position: fixed`, die aus
+  Mauskoordinaten/`getBoundingClientRect` gesetzt werden, `left`/`top` durch `getComputedStyle(document.body).zoom` teilen
+  (`wireChartInteraction`, `showTabTip`).
 - **Neue Version erkennen:** Dockerfile (Stufe `csp`) schreibt die Prüfsumme von `index.html` in
   `<meta name="sf-build">` (im Repo `dev` = Erkennung aus) und in `build-id.txt` (nginx: nie cachen). Offene Seiten
   vergleichen alle 5 min und beim Zurückkehren in den Tab → `#updateBar`; TV lädt sofort neu, sonst automatisch bei

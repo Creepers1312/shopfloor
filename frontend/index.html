@@ -5827,14 +5827,17 @@ window.SFM = (function () {
       var host = wrap.closest("dialog[open]") || document.body;
       if (tip.parentNode !== host) host.appendChild(tip);
       var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      // Breite Bildschirme vergrößern die Seite per CSS-zoom am body (1.1 / 1.35 / 1.75): Maus- und
+      // Bildschirmmaße sind unvergrößert, left/top werden aber mit vergrößert — deshalb durch den Faktor teilen.
+      var zf = parseFloat(getComputedStyle(document.body).zoom) || 1;
+      var tr = tip.getBoundingClientRect(), tw = tr.width, th = tr.height;
       var left = clientX + 14, top = clientY - 12;
       if (left + tw > vw - 8) left = clientX - tw - 14;
       if (left < 8) left = 8;
       if (top + th > vh - 8) top = vh - th - 8;
       if (top < 8) top = 8;
-      tip.style.left = left + "px";
-      tip.style.top = top + "px";
+      tip.style.left = (left / zf) + "px";
+      tip.style.top = (top / zf) + "px";
     }
     function hide() { cross.style.opacity = "0"; tip.style.opacity = "0"; if (tip.parentNode) tip.parentNode.removeChild(tip); }
 
@@ -12806,8 +12809,9 @@ window.SFM = (function () {
     if (!lbl || getComputedStyle(lbl).display !== "none") return; // Namen stehen schon da
     var r = t.getBoundingClientRect();
     tabTip.textContent = lbl.textContent;
-    tabTip.style.left = (r.left + r.width / 2) + "px";
-    tabTip.style.top = (r.bottom + 6) + "px";
+    var zf = parseFloat(getComputedStyle(document.body).zoom) || 1; // CSS-zoom am body (breite Bildschirme)
+    tabTip.style.left = ((r.left + r.width / 2) / zf) + "px";
+    tabTip.style.top = ((r.bottom + 6) / zf) + "px";
     tabTip.classList.add("show");
   }
   function hideTabTip() { tabTip.classList.remove("show"); }
