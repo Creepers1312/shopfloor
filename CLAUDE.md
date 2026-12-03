@@ -113,6 +113,11 @@ deploy/compose.proxy.yml  Betriebsart „proxy“ (Netz eines Reverse Proxys)
   `h`/`p`/`list`/`steps`/`note`/`img`, `tip`) — bei neuen Funktionen mitpflegen. Bilder liegen als WebP in
   `frontend/docs/` (im Image über Dockerfile + `.dockerignore`), neu erzeugen mit `node tools/doku-screenshots.js`.
 - Kopfzeile: Speicherstatus nur bei Problemen; Datum → heutiger Huddle.
+- **Neue Version erkennen:** Dockerfile (Stufe `csp`) schreibt die Prüfsumme von `index.html` in
+  `<meta name="sf-build">` (im Repo `dev` = Erkennung aus) und in `build-id.txt` (nginx: nie cachen). Offene Seiten
+  vergleichen alle 5 min und beim Zurückkehren in den Tab → `#updateBar`; TV lädt sofort neu, sonst automatisch bei
+  Tab-Rückkehr oder 10 min Leerlauf, nur wenn `SFM.isBusy()` falsch und kein `dialog[open]`. Die Kennung wird vor
+  dem CSP-Hash eingesetzt (Meta-Tag beeinflusst die Skript-Hashes nicht).
 - **Profilbilder:** im Browser auf 256 × 256 zugeschnitten (`shrinkAvatar`), Server `avatars.js` (Data-URL, JPEG/PNG/WebP,
   max. 200 KB, Dateikennung geprüft) in Tabelle `user_avatars` (ohne Fremdschlüssel, damit alte Sicherungen sich
   wiederherstellen lassen); Version `avatarV` in der Benutzerliste, Bild unter `/api/avatar/<Anmeldename>?v=…`.

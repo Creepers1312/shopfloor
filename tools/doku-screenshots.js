@@ -12,6 +12,8 @@ const W = 1440, H = 900;
 (async () => {
   const b = await chromium.launch({ args: ['--lang=de-DE'] });
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'de-DE' });
+  // Festes Datum, damit Kalender und Board unabhängig vom Aufruftag gleich aussehen (Uhr läuft normal weiter)
+  await ctx.clock.install({ time: new Date('2026-11-27T09:00:00') });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const wait = (ms) => p.waitForTimeout(ms);
@@ -44,7 +46,10 @@ const W = 1440, H = 900;
   await p.fill('#planDue', '14'); await p.fill('#planNote', 'Kundenaudit ab 10 Uhr');
   await shot('planung', { clip: await box('dialog[open]', 28) }); await p.click('#planCancel'); await wait(200);
   await p.click('#hcPrevMonth'); await wait(300);
-  await p.click('.huddle-cal-day:has-text("23")'); await wait(800); await shot('huddle-kennzahlen');
+  await p.click('.huddle-cal-day:has-text("23")'); await wait(500);
+  // Frage „Huddle-Timer starten?“ → ohne Timer weiter
+  if (await p.isVisible('#confirmDialog[open]')) { await p.click('#cfCancel'); await wait(600); }
+  await shot('huddle-kennzahlen');
   await p.click('#dtab-prod'); await wait(300); await shot('huddle-produktion');
   await p.click('#dailyDlgClose'); await wait(500);
   await shot('huddle-runde');

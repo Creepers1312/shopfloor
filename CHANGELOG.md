@@ -9,6 +9,23 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.9.0] – 2026-12-03
+
+### Neu
+- **Neue Version wird automatisch erkannt.** Nach einem Update (`./deploy.sh`, neu gebaute Container) merken offene
+  Seiten – Huddle-PC, TV, Tablets – innerhalb weniger Minuten, dass eine neue Fassung installiert ist. Es erscheint
+  der Hinweis „Neue Version installiert“ mit „Jetzt neu laden“. Der TV-Modus lädt sofort selbst neu; sonst wird
+  automatisch neu geladen, wenn der Tab wieder in den Vordergrund kommt oder 10 Minuten niemand etwas getan hat –
+  aber nie, solange ein Fenster offen ist oder noch gespeichert wird. Strg+F5 ist danach nicht mehr nötig
+  (einmalig noch nach diesem Update).
+
+### Geändert
+- **Begriffe „Maßnahme“ und „Abweichung“ getrennt:** Die PDCA-Seite heißt jetzt „Maßnahmen“ (Maßnahmen entstehen aus
+  Abweichungen), der Knopf „+ Neue Maßnahme“, das Fenster „Neue Maßnahme“ bzw. „Maßnahme bearbeiten“, im
+  Tagesbericht „Offene Maßnahmen“. Wo eine Abweichung von Hand erfasst wird (SQIDP-Board, Abweichungs-Tracking,
+  Huddle), heißt das Fenster „Abweichung erfassen“. Anwenderdoku angepasst.
+- Bilder der Anwenderdoku werden nur noch eine Stunde zwischengespeichert, damit neue Bilder nach Updates ankommen.
+
 ## [1.8.0] – 2026-12-03
 
 ### Neu
@@ -220,7 +237,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Creepers1312/shopfloor/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Creepers1312/shopfloor/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Creepers1312/shopfloor/compare/v1.5.0...v1.6.0
