@@ -9,6 +9,13 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 
 ## [Unveröffentlicht]
 
+## [1.11.1] – 2026-12-03
+
+### Behoben
+- **Diagramme:** Auf breiten Bildschirmen (ab 1900 Pixel Breite) erschien das Popup beim Zeigen auf einen Tag weit
+  entfernt von der Maus — je weiter rechts bzw. unten, desto weiter weg. Es steht jetzt wieder direkt daneben.
+  Dasselbe galt für die Namen der Reiter in der Kopfzeile.
+
 ## [1.11.0] – 2026-12-03
 
 ### Neu
@@ -280,7 +287,8 @@ als `SCRIPT_VERSION` in `deploy.sh`.
 - Erste Version des Shopfloor Boards (SQIDP-Board, Dashboard, Maßnahmen, Huddle, Tagesbericht) und
   Docker-Compose-Stack mit API, PostgreSQL und Deploy-Skript.
 
-[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.11.0...HEAD
+[Unveröffentlicht]: https://github.com/Creepers1312/shopfloor/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/Creepers1312/shopfloor/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/Creepers1312/shopfloor/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Creepers1312/shopfloor/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Creepers1312/shopfloor/compare/v1.8.0...v1.9.0
